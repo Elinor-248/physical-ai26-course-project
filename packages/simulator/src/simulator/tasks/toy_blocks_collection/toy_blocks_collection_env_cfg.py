@@ -1,4 +1,5 @@
 import math
+import os
 
 import isaaclab.sim as sim_utils
 import torch
@@ -34,6 +35,51 @@ LIVING_OBJECTS_ROOT = ASSETS_ROOT / "scenes" / "living_room" / "objects"
 TABLE_USD = str(ASSETS_ROOT / "scenes" / "table_0000" / "table_0000.usd")
 TABLE_WORLD_POS: tuple[float, float, float] = (3.3, 1.1, 0.183)
 
+# ---------------------------------------------------------------------------
+# V2 data collection batches (see docs/data_log.md).
+# Select a batch with the environment variable V2_BATCH=a|b|c before running
+# scripts/datagen/generate.py. When V2_BATCH is unset, every value below falls
+# back to the V1 defaults, so the original behavior is unchanged.
+#   a: same color-to-position layout as the public eval, +/-3 cm jitter
+#   b, c: colors rotated across the three eval positions, +/-4 cm jitter
+# ---------------------------------------------------------------------------
+_EVAL_POS_A = (3.45, 0.82)
+_EVAL_POS_B = (3.33, 0.82)
+_EVAL_POS_C = (3.39, 0.72)
+
+_V1_BLOCK_XY = {
+    "green_block": (3.25, 0.95),
+    "blue_block": (3.40, 0.80),
+    "red_block": (3.50, 0.90),
+}
+_V2_BATCHES = {
+    "a": {"xy": {"green_block": _EVAL_POS_A, "blue_block": _EVAL_POS_B, "red_block": _EVAL_POS_C}, "jitter": 0.03},
+    "b": {"xy": {"green_block": _EVAL_POS_B, "blue_block": _EVAL_POS_C, "red_block": _EVAL_POS_A}, "jitter": 0.04},
+    "c": {"xy": {"green_block": _EVAL_POS_C, "blue_block": _EVAL_POS_A, "red_block": _EVAL_POS_B}, "jitter": 0.04},
+}
+
+V2_BATCH = os.environ.get("V2_BATCH", "").strip().lower()
+if V2_BATCH and V2_BATCH not in _V2_BATCHES:
+    raise ValueError(f"V2_BATCH must be one of {sorted(_V2_BATCHES)} or unset, got {V2_BATCH!r}")
+
+if V2_BATCH:
+    BLOCK_XY = _V2_BATCHES[V2_BATCH]["xy"]
+    BLOCK_JITTER = _V2_BATCHES[V2_BATCH]["jitter"]
+    LIGHT_INTENSITY_RANGE = (2500.0, 8000.0)  # same as eval/
+    LIGHT_COLOR_TEMPERATURE_RANGE = (3000.0, 6500.0)  # same as eval/
+    REFERENCE_WEIGHTS = {"name": 0.5, "color": 0.5}  # same as eval/
+    print(f"[V2] batch={V2_BATCH} block_xy={BLOCK_XY} jitter=+/-{BLOCK_JITTER} m")
+else:
+    BLOCK_XY = _V1_BLOCK_XY
+    BLOCK_JITTER = 0.05
+    LIGHT_INTENSITY_RANGE = (4500.0, 5500.0)
+    LIGHT_COLOR_TEMPERATURE_RANGE = (5300.0, 5900.0)
+    REFERENCE_WEIGHTS = {"name": 0.99, "color": 0.01}
+
+
+def _block_pose_range() -> dict[str, tuple[float, float]]:
+    return {"x": (-BLOCK_JITTER, BLOCK_JITTER), "y": (-BLOCK_JITTER, BLOCK_JITTER), "z": (0.0, 0.0)}
+
 
 # Storage box: 0.36348 (SDF mesh, can't convex hull, object will float on top of the box)
 # Cylinder: 0.3849  => turn the mesh from bounding box to convex hull
@@ -64,7 +110,7 @@ class ToyBlocksCollectionSceneCfg(SingleArmFrankaTaskSceneCfg):
             mass_props=MassPropertiesCfg(mass=0.1),
         ),
         init_state=RigidObjectCfg.InitialStateCfg(
-            pos=(3.25, 0.95, 0.45),
+            pos=(*BLOCK_XY["green_block"], 0.45),
             rot=(0.707, 0.0, 0.0, 0.707),
         ),
     )
@@ -76,7 +122,7 @@ class ToyBlocksCollectionSceneCfg(SingleArmFrankaTaskSceneCfg):
             mass_props=MassPropertiesCfg(mass=0.1),
         ),
         init_state=RigidObjectCfg.InitialStateCfg(
-            pos=(3.4, 0.8, 0.45),
+            pos=(*BLOCK_XY["blue_block"], 0.45),
             rot=(0.707, 0.0, 0.0, 0.707),
         ),
     )
@@ -88,7 +134,7 @@ class ToyBlocksCollectionSceneCfg(SingleArmFrankaTaskSceneCfg):
             mass_props=MassPropertiesCfg(mass=0.1),
         ),
         init_state=RigidObjectCfg.InitialStateCfg(
-            pos=(3.5, 0.9, 0.45),
+            pos=(*BLOCK_XY["red_block"], 0.45),
             rot=(0.26788, -0.2733, 0.65215, 0.65441),
         ),
     )
@@ -177,7 +223,7 @@ class ToyBlocksCollectionEnvCfg(SingleArmFrankaTaskEnvCfg):
         "blue_block": {"name": "cylinder", "color": "blue object"},
         "red_block": {"name": "triangle", "color": "red object"},
     }
-    reference_weights: dict[str, float] = {"name": 0.99, "color": 0.01}
+    reference_weights: dict[str, float] = dict(REFERENCE_WEIGHTS)
     task_description_template: str = "pick up the {green_block}, the {blue_block} and the {red_block} and place them into the storage box."
 
     def __post_init__(self) -> None:
@@ -216,21 +262,9 @@ class ToyBlocksCollectionEnvCfg(SingleArmFrankaTaskEnvCfg):
                 # Resample when two blocks land closer than 8 cm (they would overlap).
                 randomize_objects_apart(
                     pose_ranges={
-                        "green_block": {
-                            "x": (-0.05, 0.05),
-                            "y": (-0.05, 0.05),
-                            "z": (0.0, 0.0),
-                        },
-                        "blue_block": {
-                            "x": (-0.05, 0.05),
-                            "y": (-0.05, 0.05),
-                            "z": (0.0, 0.0),
-                        },
-                        "red_block": {
-                            "x": (-0.05, 0.05),
-                            "y": (-0.05, 0.05),
-                            "z": (0.0, 0.0),
-                        },
+                        "green_block": _block_pose_range(),
+                        "blue_block": _block_pose_range(),
+                        "red_block": _block_pose_range(),
                     },
                     min_distance=0.08,
                 ),
@@ -238,11 +272,12 @@ class ToyBlocksCollectionEnvCfg(SingleArmFrankaTaskEnvCfg):
                 # should cover; the evaluation files use intensity 2500-8000 and 3000-6500 K.
                 randomize_light_conditions(
                     "rect_light",
-                    intensity_range=(4500.0, 5500.0),
+                    intensity_range=LIGHT_INTENSITY_RANGE,
                     color_variation=0.0,
                     textures=[],
-                    color_temperature_range=(5300.0, 5900.0),
+                    color_temperature_range=LIGHT_COLOR_TEMPERATURE_RANGE,
                 ),
                 choose_object_reference_forms(self.reference_weights),
             ],
         )
+
