@@ -10,7 +10,7 @@
 - 某色入盒：該回合最後一筆軌跡（is_last）中，積木相對收納盒的位置落在官方 success 範圍內
   （盒子座標系 x -0.1425..0.1332、y -0.0959..0.0932、z 0..0.11 m）。官方判定成功的回合三色都算入盒，
   因為軌跡在 step 之前取樣，最後一顆可能在最後一步才進盒。
-- 抬升 >= 5 cm：積木 z 的最大值比第一筆高 5 cm 以上。
+- 抬升 >= 5 cm：積木 z 的最大值比第 0.5 秒（積木已從生成高度落到桌面）時高 5 cm 以上。
 - 空夾比例：閉合指令（gripper_command < 0）期間，手指寬度 < 0.005 m 的比例。
 - 持續閉合：閉合指令連續 >= 0.5 秒的第一個起點。
 - 軌跡 CSV 涵蓋的回合數會一併列出；若少於 rollout log 的回合數，該組的軌跡指標只代表部分回合。
@@ -99,8 +99,10 @@ def summarize(label: str, log_path: str, csv_path: str) -> dict[str, str]:
             ok = status[e] == "succeeded" or in_box(p, box["pos"], box["rot"])
             in_box_count[c] += ok
             k += ok
-            z0 = float(rows[0][f"{c}_z"])
-            if max(float(r[f"{c}_z"]) for r in rows) - z0 >= 0.05:
+            # baseline after the blocks have settled: they spawn at z=0.45 and drop onto the table in ~0.1 s
+            settled = next((r for r in rows if float(r["time_s"]) >= 0.5), rows[0])
+            z0 = float(settled[f"{c}_z"])
+            if max(float(r[f"{c}_z"]) for r in rows if float(r["time_s"]) >= 0.5) - z0 >= 0.05:
                 lifted[c] += 1
         per_ep_in_box.append(k)
         start = None

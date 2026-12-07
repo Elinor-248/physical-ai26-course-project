@@ -25,6 +25,8 @@ GlowsAI 按小時計費，所以「開機前」的事全部在 Mac 上做完再�
 
 ## B. 開機後（雲端，透過 SSH）
 
+以下指令全部在 GlowsAI 實例上執行（SSH 連進去之後），不是在 Mac。實例是一台全新的電腦，裡面沒有你 Mac 上的任何檔案，所以要重新 clone。
+
 1. 開 RTX 4090 實例，用 GlowsAI 給的 ssh 指令連進去。
 2. 取得 repo 與環境（依課程 GlowsAI 指南；以下為 PDF 4.3–4.4 的流程）
    ```bash
@@ -52,7 +54,19 @@ GlowsAI 按小時計費，所以「開機前」的事全部在 Mac 上做完再�
    ```
    預設 4 個環境並行、20 回合、seed 42。每個回合都有逐步軌跡（座標已扣除環境原點，與 rollout log 同座標系）；
    回合結束後不再記錄，CSV 另有 `env_id`、`outcome`、`is_last` 欄位。
-   smoke test 後先在雲端檢查：`head -2 outputs/diagnostics/E1smoke_*.csv`，積木 x 應在 3.1–3.6 之間。
+   smoke test 後先在雲端檢查（比只看 `head -2` 完整）：
+   ```bash
+   python -c "
+   import csv,glob
+   f=sorted(glob.glob('outputs/diagnostics/E1smoke_*.csv'))[-1]
+   r=list(csv.DictReader(open(f)))
+   print(f, len(r), 'rows')
+   print('episodes:', sorted({x['episode'] for x in r}), 'outcomes:', sorted({(x['episode'],x['outcome']) for x in r}))
+   print('green_x range:', round(min(float(x['green_x']) for x in r),3), round(max(float(x['green_x']) for x in r),3))
+   print('is_last rows:', sum(x['is_last']=='1' for x in r))
+   "
+   ```
+   通過條件：4 個回合、green_x 在 3.1–3.6 之間、is_last 剛好 4 筆、成功回合的列數比其他回合少。
    若並行出錯，改用 `NUM_ENVS=1 bash C_analysis/run_e1.sh indist`（慢約 3 倍以上）。
 
 ## C. 收尾（關機前一定要做）
@@ -86,5 +100,5 @@ jsonl 與 CSV 的對應：看 jsonl 第一行的 `eval_file`（indist 或官方�
 
 B 的紀錄：單環境 3 回合含啟動約 12 分鐘，每回合約 3.5–4 分鐘。
 - 單環境：40 回合約 2.5 小時
-- 4 環境並行：預估約 1 小時內（未實測，以 smoke test 的時間推算）
+- 4 環境並行：smoke test（1 輪 4 回合，含首次 shader 編譯與載入）約 14 分鐘；正式 20 回合預估每組 40–60 分鐘
 - 另加首次安裝與 shader 編譯，時間依網速而定
