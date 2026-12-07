@@ -110,6 +110,25 @@ _FRANKA_REST_JOINT_POS = {
 _PHASE_DURATIONS_PER_OBJECT = (250, 100, 30, 100, 250, 50, 30)
 _PHASES_PER_OBJECT = len(_PHASE_DURATIONS_PER_OBJECT)
 
+# ---------------------------------------------------------------------------
+# V2 demonstration diversity (see docs/data_log.md). With
+# _APPROACH_XY_JITTER = 0.0 and _RANDOMIZE_PHASE_DURATIONS = False the state
+# machine behaves exactly as in V1 and draws no extra random numbers.
+# ---------------------------------------------------------------------------
+# Per-object xy offset (m) drawn from U(-j, j) for each env at the start of the
+# hover phase. The hover target is offset by it; during approach the offset is
+# scaled down linearly to 0 over the first _APPROACH_ALIGN_FRACTION of the
+# phase, so the gripper is aligned again before the grasp phase. The grasp
+# phase itself never uses the offset.
+_APPROACH_XY_JITTER = 0.02
+_APPROACH_ALIGN_FRACTION = 0.6
+# Redraw the hover and approach durations (steps at 60 Hz) for every object at
+# each reset(). All parallel envs share one timeline, so envs in the same round
+# get the same durations; different rounds differ.
+_RANDOMIZE_PHASE_DURATIONS = True
+_HOVER_STEPS_RANGE = (200, 300)  # inclusive
+_APPROACH_STEPS_RANGE = (80, 130)  # inclusive
+
 
 def _constant_gripper(num_envs: int, device: torch.device, value: float) -> torch.Tensor:
     return torch.full((num_envs, 1), value, device=device)
@@ -181,7 +200,20 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
     The action vector is ``[panda_joint1, ..., panda_joint7, gripper]``.
     """
 
-    MAX_STEPS: int = len(_OBJECT_NAMES) * sum(_PHASE_DURATIONS_PER_OBJECT) + 100
+    # Upper bound on the episode length; it must cover the longest randomized timeline.
+    MAX_STEPS: int = (
+        len(_OBJECT_NAMES)
+        * (
+            sum(_PHASE_DURATIONS_PER_OBJECT)
+            + (
+                (_HOVER_STEPS_RANGE[1] - _PHASE_DURATIONS_PER_OBJECT[0])
+                + (_APPROACH_STEPS_RANGE[1] - _PHASE_DURATIONS_PER_OBJECT[1])
+                if _RANDOMIZE_PHASE_DURATIONS
+                else 0
+            )
+        )
+        + 100
+    )
 
     def __init__(self) -> None:
         self._step_count: int = 0
@@ -198,6 +230,7 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
         self._current_object_idx: int = 0
         self._event: int = 0
         self._events_dt: list[int] = list(_PHASE_DURATIONS_PER_OBJECT) * len(_OBJECT_NAMES)
+        self._approach_xy_delta: torch.Tensor | None = None
 
     # ------------------------------------------------------------------
     # StateMachineBase interface
@@ -322,9 +355,21 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
         drop_pos_w[:, 1] += drop_dy
 
         if phase_in_cycle == 0:
-            target_pos_w, gripper_cmd = self._phase_move_above_object(obj_pos_w, num_envs, device)
+            hover_pos_w = obj_pos_w
+            if _APPROACH_XY_JITTER > 0.0:
+                hover_pos_w = obj_pos_w.clone()
+                hover_pos_w[:, :2] += self._get_approach_xy_delta(num_envs, device, obj_pos_w.dtype)
+            target_pos_w, gripper_cmd = self._phase_move_above_object(hover_pos_w, num_envs, device)
         elif phase_in_cycle == 1:
-            target_pos_w, gripper_cmd = self._phase_approach_object(grasp_anchor_w, num_envs, device)
+            approach_anchor_w = grasp_anchor_w
+            if _APPROACH_XY_JITTER > 0.0:
+                align_steps = max(_APPROACH_ALIGN_FRACTION * self._events_dt[self._event], 1.0)
+                weight = max(0.0, 1.0 - self._step_count / align_steps)
+                approach_anchor_w = grasp_anchor_w.clone()
+                approach_anchor_w[:, :2] += weight * self._get_approach_xy_delta(
+                    num_envs, device, grasp_anchor_w.dtype
+                )
+            target_pos_w, gripper_cmd = self._phase_approach_object(approach_anchor_w, num_envs, device)
         elif phase_in_cycle == 2:
             target_pos_w, gripper_cmd = self._phase_grasp(
                 grasp_anchor_w,
@@ -342,6 +387,34 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
             target_pos_w, gripper_cmd = self._phase_retreat(drop_pos_w, num_envs, device)
 
         return self._joint_position_franka_action(env, target_pos_w, target_quat_w, gripper_cmd)
+
+    # ------------------------------------------------------------------
+    # V2 randomization helpers
+    # ------------------------------------------------------------------
+
+    def _get_approach_xy_delta(self, num_envs, device, dtype) -> torch.Tensor:
+        """(num_envs, 2) xy offset for the current object, drawn once per object.
+
+        Uses the global torch RNG, which the environment seeds from --seed, like the
+        existing gripper yaw jitter.
+        """
+        if self._approach_xy_delta is None or self._approach_xy_delta.shape[0] != num_envs:
+            self._approach_xy_delta = (
+                torch.rand(num_envs, 2, device=device, dtype=dtype) * 2.0 - 1.0
+            ) * _APPROACH_XY_JITTER
+        return self._approach_xy_delta
+
+    def _sample_events_dt(self) -> list[int]:
+        """Phase durations for one episode; V1 values when randomization is off."""
+        if not _RANDOMIZE_PHASE_DURATIONS:
+            return list(_PHASE_DURATIONS_PER_OBJECT) * len(_OBJECT_NAMES)
+        events_dt: list[int] = []
+        for _ in _OBJECT_NAMES:
+            durations = list(_PHASE_DURATIONS_PER_OBJECT)
+            durations[0] = int(torch.randint(_HOVER_STEPS_RANGE[0], _HOVER_STEPS_RANGE[1] + 1, (1,)).item())
+            durations[1] = int(torch.randint(_APPROACH_STEPS_RANGE[0], _APPROACH_STEPS_RANGE[1] + 1, (1,)).item())
+            events_dt.extend(durations)
+        return events_dt
 
     # ------------------------------------------------------------------
     # Phase helpers
@@ -411,6 +484,7 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
             self._initial_ee_pos_w = None
             self._gripper_down_yaw_w = None
             self._gripper_down_yaw_offset_w = None
+            self._approach_xy_delta = None
 
     def reset(self) -> None:
         self._step_count = 0
@@ -420,6 +494,8 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
         self._initial_ee_pos_w = None
         self._gripper_down_yaw_w = None
         self._gripper_down_yaw_offset_w = None
+        self._approach_xy_delta = None
+        self._events_dt = self._sample_events_dt()
 
     # ------------------------------------------------------------------
     # IK / control helpers (same as CupStackingStateMachine)
