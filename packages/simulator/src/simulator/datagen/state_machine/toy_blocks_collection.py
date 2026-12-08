@@ -128,6 +128,15 @@ _APPROACH_ALIGN_FRACTION = 0.6
 _RANDOMIZE_PHASE_DURATIONS = True
 _HOVER_STEPS_RANGE = (200, 300)  # inclusive
 _APPROACH_STEPS_RANGE = (80, 130)  # inclusive
+# Print the hover/approach durations drawn for each round, so failed rounds
+# can be matched to their timing in the collection log.
+_LOG_PHASE_DURATIONS = True
+
+# V1 stopped a whole round as soon as one env dropped a block outside the box,
+# so every other env in that round was also lost. True stops the round only
+# when all envs have failed. This changes collection efficiency only, not the
+# trajectories that get saved.
+_EARLY_FAILURE_REQUIRES_ALL_ENVS = True
 
 
 def _constant_gripper(num_envs: int, device: torch.device, value: float) -> torch.Tensor:
@@ -286,16 +295,23 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
         return bool(self.success_mask(env).all().item())
 
     def check_early_failure(self, env) -> bool:
-        """True if any already-placed block is outside the box → episode must fail.
+        """True if already-placed blocks are outside the box → the round must stop.
 
         Only objects the arm has fully finished (index < current) are tested, so
         a block still mid-air/settling is never falsely flagged. The last block
         is left to ``check_success`` at episode end.
+
+        All parallel envs share one timeline, so stopping the round stops every
+        env. With _EARLY_FAILURE_REQUIRES_ALL_ENVS = True the round stops only
+        when every env has failed; an env that failed alone keeps running and
+        is judged (and dropped) by the success check at the end of the round.
+        With False, one failed env stops the whole round (V1 behavior).
         """
         n_placed = self._current_object_idx
         if n_placed == 0:
             return False
         storage = env.scene[_STORAGE_BOX_NAME].data.root_pos_w - env.scene.env_origins
+        failed = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
         for obj_name in _OBJECT_NAMES[:n_placed]:
             p = env.scene[obj_name].data.root_pos_w - env.scene.env_origins
             inside = (
@@ -306,9 +322,10 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
                 & (p[:, 2] < storage[:, 2] + _SUCCESS_Z_RANGE[1])
                 & (p[:, 2] > storage[:, 2] + _SUCCESS_Z_RANGE[0])
             )
-            if not bool(inside.all().item()):
-                return True
-        return False
+            failed |= ~inside
+        if _EARLY_FAILURE_REQUIRES_ALL_ENVS:
+            return bool(failed.all().item())
+        return bool(failed.any().item())
 
     def pre_step(self, env) -> None:
         pass
@@ -496,6 +513,12 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
         self._gripper_down_yaw_offset_w = None
         self._approach_xy_delta = None
         self._events_dt = self._sample_events_dt()
+        if _LOG_PHASE_DURATIONS and _RANDOMIZE_PHASE_DURATIONS:
+            parts = []
+            for i, name in enumerate(_OBJECT_NAMES):
+                base = i * _PHASES_PER_OBJECT
+                parts.append(f"{name.split('_')[0]} hover={self._events_dt[base]} approach={self._events_dt[base + 1]}")
+            print("[V2] phase durations: " + ", ".join(parts), flush=True)
 
     # ------------------------------------------------------------------
     # IK / control helpers (same as CupStackingStateMachine)
