@@ -6,6 +6,8 @@
 #   bash C_analysis/run_e1.sh indist    # E1-a: 20 episodes, training (V1) ranges
 #   bash C_analysis/run_e1.sh official  # E1-b: 20 episodes, official eval file
 # Settings can be overridden, e.g.  NUM_ENVS=1 ROUNDS=10 bash C_analysis/run_e1.sh indist
+# For other checkpoints set LABEL so the files are named after the run, e.g.
+#   CKPT=checkpoints/toyblocks_act_v2_68k LABEL=E3_68k bash C_analysis/run_e1.sh indist   -> E3_68k_indist_*
 set -euo pipefail
 
 CKPT="${CKPT:-checkpoints/toyblocks_act_v1_20k}"   # folder with config.json + model.safetensors
@@ -20,6 +22,7 @@ case "${1:-}" in
   official) TASK="eval/toy_blocks_collection_eval.py";                    NAME="E1b_official" ;;
   *) echo "usage: bash C_analysis/run_e1.sh smoke|indist|official"; exit 2 ;;
 esac
+if [ -n "${LABEL:-}" ]; then NAME="${LABEL}_$1"; fi
 
 [ -f "$CKPT/config.json" ] && [ -f "$CKPT/model.safetensors" ] || { echo "checkpoint not found in $CKPT"; exit 1; }
 mkdir -p outputs/logs
