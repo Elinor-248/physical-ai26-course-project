@@ -1,0 +1,41 @@
+Store   : stores/toyblocks_sm_v2_combined
+Spec    : object_pose_public_v1  (/Users/elinor/physical-ai26-course-project/my_specs/object_pose_public_v1.ttl)
+Episodes: 83
+
+[blue_block] x=3.300..3.360  y=0.790..0.850  covered 4/4 cells (>= 2 each)
+
+[green_block] x=3.420..3.480  y=0.790..0.850  covered 4/4 cells (>= 2 each)
+
+[red_block] x=3.360..3.420  y=0.690..0.750  covered 4/4 cells (>= 2 each)
+
+WARNING   Episode 0: initial position of 'blue_block' at (3.444343, 0.848805) is outside the required area; it does not count toward coverage  [toyblocks_sm_v2_combined]
+WARNING   Episode 0: initial position of 'green_block' at (3.208664, 0.976319) is outside the required area; it does not count toward coverage  [toyblocks_sm_v2_combined]
+WARNING   Episode 0: initial position of 'red_block' at (3.538302, 0.928524) is outside the required area; it does not count toward coverage  [toyblocks_sm_v2_combined]
+WARNING   Episode 10: initial position of 'blue_block' at (3.379839, 0.834825) is outside the required area; it does not count toward coverage  [toyblocks_sm_v2_combined]
+WARNING   Episode 10: initial position of 'green_block' at (3.219158, 0.971295) is outside the required area; it does not count toward coverage  [toyblocks_sm_v2_combined]
+WARNING   Episode 10: initial position of 'red_block' at (3.482529, 0.925262) is outside the required area; it does not count toward coverage  [toyblocks_sm_v2_combined]
+WARNING   Episode 11: initial position of 'blue_block' at (3.370126, 0.785645) is outside the required area; it does not count toward coverage  [toyblocks_sm_v2_combined]
+WARNING   Episode 11: initial position of 'green_block' at (3.227741, 0.962131) is outside the required area; it does not count toward coverage  [toyblocks_sm_v2_combined]
+WARNING   Episode 11: initial position of 'red_block' at (3.542512, 0.864703) is outside the required area; it does not count toward coverage  [toyblocks_sm_v2_combined]
+WARNING   Episode 12: initial position of 'blue_block' at (3.416315, 0.816297) is outside the required area; it does not count toward coverage  [toyblocks_sm_v2_combined]
+          ... and 169 more WARNING lines (all of them are in findings/*.ttl in the store)
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/toyblocks_sm_v2_combined
+Spec    : lighting_eval_v1  (/Users/elinor/physical-ai26-course-project/my_specs/lighting_eval_v1.ttl)
+Episodes: 83
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K  covered 9/9 cells (>= 2 each)
+
+
+RESULT: coverage spec met
+
+Findings written to stores/toyblocks_sm_v2_combined/findings/
+Figures written to stores/toyblocks_sm_v2_combined/figures/ (4):
+  stores/toyblocks_sm_v2_combined/figures/object_pose_public_v1__blue_block.png
+  stores/toyblocks_sm_v2_combined/figures/object_pose_public_v1__green_block.png
+  stores/toyblocks_sm_v2_combined/figures/object_pose_public_v1__red_block.png
+  stores/toyblocks_sm_v2_combined/figures/lighting_eval_v1__rect_light.png

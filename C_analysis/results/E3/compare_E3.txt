@@ -1,0 +1,182 @@
+Store   : stores/toyblocks_sm_v2_combined
+Spec    : object_pose_public_v1
+Rollout : 20261210-064033  (eval/toy_blocks_collection_eval.py, seed 42)
+Runs    : 20 finished, 9 succeeded
+
+[blue_block] your area x=3.300..3.360 y=0.790..0.850, cell 0.03 x 0.03, 2x2 cells, >= 2 episodes each
+  covered: 4/4 sampled cells, 20/20 runs (100%)
+  success: 9/20 covered vs 0/0 not covered
+
+[green_block] your area x=3.420..3.480 y=0.790..0.850, cell 0.03 x 0.03, 2x2 cells, >= 2 episodes each
+  covered: 4/4 sampled cells, 20/20 runs (100%)
+  success: 9/20 covered vs 0/0 not covered
+
+[red_block] your area x=3.360..3.420 y=0.690..0.750, cell 0.03 x 0.03, 2x2 cells, >= 2 episodes each
+  covered: 4/4 sampled cells, 20/20 runs (100%)
+  success: 9/20 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 20/20 runs (100%)
+  success 9/20 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/toyblocks_sm_v2_combined
+Spec    : object_pose_public_v1
+Rollout : 20261210-065916  (eval/toy_blocks_collection_eval.py, seed 42)
+Runs    : 20 finished, 7 succeeded
+
+[blue_block] your area x=3.300..3.360 y=0.790..0.850, cell 0.03 x 0.03, 2x2 cells, >= 2 episodes each
+  covered: 4/4 sampled cells, 20/20 runs (100%)
+  success: 7/20 covered vs 0/0 not covered
+
+[green_block] your area x=3.420..3.480 y=0.790..0.850, cell 0.03 x 0.03, 2x2 cells, >= 2 episodes each
+  covered: 4/4 sampled cells, 20/20 runs (100%)
+  success: 7/20 covered vs 0/0 not covered
+
+[red_block] your area x=3.360..3.420 y=0.690..0.750, cell 0.03 x 0.03, 2x2 cells, >= 2 episodes each
+  covered: 4/4 sampled cells, 20/20 runs (100%)
+  success: 7/20 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 20/20 runs (100%)
+  success 7/20 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/toyblocks_sm_v2_combined
+Spec    : object_pose_public_v1
+Rollout : 20261210-071555  (C_analysis/eval/toy_blocks_collection_eval_indist.py, seed 42)
+Runs    : 20 finished, 11 succeeded
+
+[blue_block] your area x=3.300..3.360 y=0.790..0.850, cell 0.03 x 0.03, 2x2 cells, >= 2 episodes each
+  20 run(s) started outside your area, in 11 cell(s) of the same size
+  covered: 0/11 sampled cells, 0/20 runs (0%)
+  success: 0/0 covered vs 11/20 not covered
+
+[green_block] your area x=3.420..3.480 y=0.790..0.850, cell 0.03 x 0.03, 2x2 cells, >= 2 episodes each
+  20 run(s) started outside your area, in 11 cell(s) of the same size
+  covered: 0/11 sampled cells, 0/20 runs (0%)
+  success: 0/0 covered vs 11/20 not covered
+
+[red_block] your area x=3.360..3.420 y=0.690..0.750, cell 0.03 x 0.03, 2x2 cells, >= 2 episodes each
+  20 run(s) started outside your area, in 13 cell(s) of the same size
+  covered: 0/13 sampled cells, 0/20 runs (0%)
+  success: 0/0 covered vs 11/20 not covered
+
+In distribution (covered on every axis: object_pose): 0/20 runs (0%)
+  success 0/0 in distribution vs 11/20 outside
+
+Rollout runs started outside your area. Grow it by whole cells (same cell size), then record there:
+  blue_block: area x=[3.300, 3.360] y=[0.790, 0.850] -> areaXMin 3.3 ; areaXMax 3.45 ; areaYMin 0.73 ; areaYMax 0.85 ; numCellW 5 ; numCellH 4
+  green_block: area x=[3.420, 3.480] y=[0.790, 0.850] -> areaXMin 3.18 ; areaXMax 3.48 ; areaYMin 0.79 ; areaYMax 1 ; numCellW 10 ; numCellH 7
+  red_block: area x=[3.360, 3.420] y=[0.690, 0.750] -> areaXMin 3.36 ; areaXMax 3.57 ; areaYMin 0.69 ; areaYMax 0.96 ; numCellW 7 ; numCellH 9
+
+WARNING   'blue_block': 11 of 11 sampled cell(s) are not covered by the dataset (20 run(s), 9 failed)  [blue_block/cell/(2, -2), blue_block/cell/(4, -2), blue_block/cell/(2, -1) (+8 more)]
+WARNING   'green_block': 11 of 11 sampled cell(s) are not covered by the dataset (20 run(s), 9 failed)  [green_block/cell/(-7, 3), green_block/cell/(-6, 3), green_block/cell/(-5, 3) (+8 more)]
+WARNING   'red_block': 13 of 13 sampled cell(s) are not covered by the dataset (20 run(s), 9 failed)  [red_block/cell/(3, 5), red_block/cell/(4, 5), red_block/cell/(5, 5) (+10 more)]
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+Store   : stores/toyblocks_sm_v2_combined
+Spec    : lighting_eval_v1
+Rollout : 20261210-064033  (eval/toy_blocks_collection_eval.py, seed 42)
+Runs    : 20 finished, 9 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 2 episodes each
+  covered: 20/20 runs (100%)
+  success: 9/20 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 20/20 runs (100%)
+  success 9/20 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/toyblocks_sm_v2_combined
+Spec    : lighting_eval_v1
+Rollout : 20261210-065916  (eval/toy_blocks_collection_eval.py, seed 42)
+Runs    : 20 finished, 7 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 2 episodes each
+  covered: 20/20 runs (100%)
+  success: 7/20 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 20/20 runs (100%)
+  success 7/20 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/toyblocks_sm_v2_combined
+Spec    : lighting_eval_v1
+Rollout : 20261210-071555  (C_analysis/eval/toy_blocks_collection_eval_indist.py, seed 42)
+Runs    : 20 finished, 11 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 2 episodes each
+  covered: 20/20 runs (100%)
+  success: 11/20 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 20/20 runs (100%)
+  success 11/20 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : 20261210-064033
+Specs   : object_pose_public_v1, lighting_eval_v1
+
+In distribution on every axis (object_pose, image_augmentation): 20/20 runs (100%)
+  success 9/20 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : 20261210-065916
+Specs   : object_pose_public_v1, lighting_eval_v1
+
+In distribution on every axis (object_pose, image_augmentation): 20/20 runs (100%)
+  success 7/20 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : 20261210-071555
+Specs   : object_pose_public_v1, lighting_eval_v1
+
+In distribution on every axis (object_pose, image_augmentation): 0/20 runs (0%)
+  success 0/0 in distribution vs 11/20 outside
+
+RESULT: the dataset does NOT cover every rollout run on every axis
+
+Findings written to stores/toyblocks_sm_v2_combined/findings/
+Figures written to stores/toyblocks_sm_v2_combined/figures/compare/ (12):
+  stores/toyblocks_sm_v2_combined/figures/compare/object_pose_public_v1__20261210-064033__blue_block.png
+  stores/toyblocks_sm_v2_combined/figures/compare/object_pose_public_v1__20261210-064033__green_block.png
+  stores/toyblocks_sm_v2_combined/figures/compare/object_pose_public_v1__20261210-064033__red_block.png
+  stores/toyblocks_sm_v2_combined/figures/compare/object_pose_public_v1__20261210-065916__blue_block.png
+  stores/toyblocks_sm_v2_combined/figures/compare/object_pose_public_v1__20261210-065916__green_block.png
+  stores/toyblocks_sm_v2_combined/figures/compare/object_pose_public_v1__20261210-065916__red_block.png
+  stores/toyblocks_sm_v2_combined/figures/compare/object_pose_public_v1__20261210-071555__blue_block.png
+  stores/toyblocks_sm_v2_combined/figures/compare/object_pose_public_v1__20261210-071555__green_block.png
+  stores/toyblocks_sm_v2_combined/figures/compare/object_pose_public_v1__20261210-071555__red_block.png
+  stores/toyblocks_sm_v2_combined/figures/compare/lighting_eval_v1__20261210-064033__rect_light.png
+  stores/toyblocks_sm_v2_combined/figures/compare/lighting_eval_v1__20261210-065916__rect_light.png
+  stores/toyblocks_sm_v2_combined/figures/compare/lighting_eval_v1__20261210-071555__rect_light.png
