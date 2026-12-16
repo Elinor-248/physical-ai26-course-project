@@ -67,10 +67,10 @@ RGB = {"green": (0.10, 0.65, 0.20), "blue": (0.10, 0.30, 0.85), "red": (0.85, 0.
 # Full-size footprint relative to the root (measured for the Entry Level task):
 # x -0.1525..0.1432, y -0.1059..0.1032, height 0.109 m. The root is the bottom.
 # ---------------------------------------------------------------------------
-BIN_SCALE = 0.6
-BIN_Z = 0.36348
+BIN_SCALE = 0.5
+BIN_Z = 0.37348
 BIN_ROT = (0.707, 0.0, 0.0, 0.707)  # same yaw as the Entry Level box: long side along world y
-BIN_SLOTS = ((3.00, 0.62), (3.00, 0.80), (3.00, 0.98))
+BIN_SLOTS = ((3.00, 0.60), (3.00, 0.80), (3.00, 1.00))
 _SHRINK = 0.01
 BIN_X_RANGE = (-0.1525 * BIN_SCALE + _SHRINK, 0.1432 * BIN_SCALE - _SHRINK)
 BIN_Y_RANGE = (-0.1059 * BIN_SCALE + _SHRINK, 0.1032 * BIN_SCALE - _SHRINK)
@@ -120,6 +120,7 @@ def _bin_cfg(color: str, slot: int) -> RigidObjectCfg:
             usd_path=str(LIVING_OBJECTS_ROOT / "Storage_Box" / "storage_box.usd"),
             scale=(BIN_SCALE, BIN_SCALE, BIN_SCALE),
             mass_props=MassPropertiesCfg(mass=0.3),
+            rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=RGB[color], roughness=0.6),
         ),
         init_state=RigidObjectCfg.InitialStateCfg(pos=(*BIN_SLOTS[slot], BIN_Z), rot=BIN_ROT),
