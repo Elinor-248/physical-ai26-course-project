@@ -68,7 +68,7 @@ RGB = {"green": (0.10, 0.65, 0.20), "blue": (0.10, 0.30, 0.85), "red": (0.85, 0.
 # x -0.1525..0.1432, y -0.1059..0.1032, height 0.109 m. The root is the bottom.
 # ---------------------------------------------------------------------------
 BIN_SCALE = 0.5
-BIN_Z = 0.37348
+BIN_Z = 0.36348
 BIN_ROT = (0.707, 0.0, 0.0, 0.707)  # same yaw as the Entry Level box: long side along world y
 BIN_SLOTS = ((3.00, 0.60), (3.00, 0.80), (3.00, 1.00))
 _SHRINK = 0.01
@@ -118,7 +118,7 @@ def _bin_cfg(color: str, slot: int) -> RigidObjectCfg:
         prim_path=f"{{ENV_REGEX_NS}}/Scene/{color}_bin",
         spawn=sim_utils.UsdFileCfg(
             usd_path=str(LIVING_OBJECTS_ROOT / "Storage_Box" / "storage_box.usd"),
-            scale=(BIN_SCALE, BIN_SCALE, BIN_SCALE),
+            scale=(0.01 * BIN_SCALE,) * 3,  # the USD already carries scale 0.01
             mass_props=MassPropertiesCfg(mass=0.3),
             rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=True),
             visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=RGB[color], roughness=0.6),

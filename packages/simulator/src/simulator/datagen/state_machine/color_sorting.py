@@ -68,7 +68,7 @@ _GRASP_YAW_OFFSET_PER_OBJECT: dict[str, float] = {
 # at the edge of the workspace. Per-object because thin / hollow USDs (Bridge,
 # Triangle) can miss the grip if the fingers land off-centre.
 _GRASP_RETREAT_PER_OBJECT: dict[str, float] = {
-    "green_block": 0.0,
+    "green_block": -0.015,
     "blue_block": 0.025,
     "red_block": 0.0,
 }
