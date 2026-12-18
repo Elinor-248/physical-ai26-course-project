@@ -1,23 +1,25 @@
 """Color-matched block sorting (Advanced Level, group G02).
 
 The robot places the green, blue and red blocks into the bin of the same color.
-The three bins sit in three fixed slots, and their order (one of 6
-permutations) is drawn again at every reset, so the drop target can only be
-found by color.
+The bins sit in fixed slots, and their order is drawn again at every reset,
+so the drop target can only be found by color.
 
 Bin order
 ---------
-Slots, by y along the table edge: slot 0 = y 0.62, slot 1 = y 0.80, slot 2 = y 0.98
-(all at x = 3.00). A permutation (g, b, r) gives the slot of the green, blue
-and red bin. The order is recorded through the bins' start positions
-(``object_position.<color>_bin``), because the bins are tracked objects.
+Layout v1 (default, colorsort_sm_v1): three slots at x = 3.00, y = 0.60 / 0.80 / 1.00,
+6 permutations, id 5 (red, blue, green) held out.
+Layout v2 (ADV_LAYOUT=v2): four slots at y = 0.55 / 0.70 / 0.85 / 1.00, bins turned so the
+short side runs along y, and each bin shifted by up to +/-3 cm (x) and +/-1.5 cm (y) per
+episode. Three of the four slots hold a bin, giving 24 permutations; four are held out.
+A permutation (g, b, r) gives the slot of the green, blue and red bin. The order is
+recorded through the bins' start positions (``object_position.<color>_bin``).
 
 Environment variables (read at import time):
+    ADV_LAYOUT   "v1" (default) or "v2".
     ADV_PERMS    comma-separated permutation ids to draw from, e.g. "0,1,2,3,4".
-                 Default: every id except ADV_HOLDOUT (the training set).
-    ADV_HOLDOUT  permutation id kept out of training. Default 5.
-
-Use ADV_PERMS=5 (the held-out id) for the generalization evaluation.
+                 Default: every id not in ADV_HOLDOUT (the training set).
+    ADV_HOLDOUT  comma-separated ids kept out of training.
+                 Default: v1 "5"; v2 the four ids printed at import.
 """
 
 import itertools
@@ -69,26 +71,64 @@ RGB = {"green": (0.10, 0.65, 0.20), "blue": (0.10, 0.30, 0.85), "red": (0.85, 0.
 # ---------------------------------------------------------------------------
 BIN_SCALE = 0.5
 BIN_Z = 0.36348
-BIN_ROT = (0.707, 0.0, 0.0, 0.707)  # same yaw as the Entry Level box: long side along world y
-BIN_SLOTS = ((3.00, 0.60), (3.00, 0.80), (3.00, 1.00))
 _SHRINK = 0.01
 BIN_X_RANGE = (-0.1525 * BIN_SCALE + _SHRINK, 0.1432 * BIN_SCALE - _SHRINK)
 BIN_Y_RANGE = (-0.1059 * BIN_SCALE + _SHRINK, 0.1032 * BIN_SCALE - _SHRINK)
 BIN_Z_RANGE = (0.0, 0.10)
 
-# Permutation id -> (green slot, blue slot, red slot). Ids 0..5 in itertools order.
-PERMUTATIONS: tuple[tuple[int, int, int], ...] = tuple(itertools.permutations(range(3)))
+# Layouts, selected with ADV_LAYOUT at import time.
+#   v1: three slots, long side of each bin along world y (colorsort_sm_v1). Unchanged.
+#   v2: four slots, bins turned 90 degrees so the short side (~10.4 cm) runs along y,
+#       plus a per-episode position jitter. Three of the four slots are used each episode,
+#       which gives 24 bin orders and breaks the "one cue -> one memorized layout" shortcut.
+# held_out lists (green slot, blue slot, red slot) tuples kept out of training.
+LAYOUTS = {
+    "v1": {
+        "rot": (0.707, 0.0, 0.0, 0.707),
+        "slots": ((3.00, 0.60), (3.00, 0.80), (3.00, 1.00)),
+        "jitter": (0.0, 0.0),
+        "held_out": ((2, 1, 0),),
+    },
+    "v2": {
+        "rot": (1.0, 0.0, 0.0, 0.0),
+        "slots": ((3.00, 0.55), (3.00, 0.70), (3.00, 0.85), (3.00, 1.00)),
+        "jitter": (0.03, 0.015),
+        # (3, 2, 1) = red 0.70, blue 0.85, green 1.00: the v1 held-out order on the far three
+        # slots. Its sibling (3, 1, 2), with red and blue swapped, stays in training.
+        "held_out": ((3, 2, 1), (1, 3, 0), (2, 0, 3), (0, 2, 1)),
+    },
+}
+ADV_LAYOUT = os.environ.get("ADV_LAYOUT", "v1").strip().lower()
+if ADV_LAYOUT not in LAYOUTS:
+    raise ValueError(f"ADV_LAYOUT must be one of {sorted(LAYOUTS)}, got {ADV_LAYOUT!r}")
+_LAYOUT = LAYOUTS[ADV_LAYOUT]
+BIN_ROT = _LAYOUT["rot"]
+BIN_SLOTS = _LAYOUT["slots"]
+BIN_JITTER: tuple[float, float] = _LAYOUT["jitter"]  # max |dx|, |dy| (m) added to the slot
 
-ADV_HOLDOUT = int(os.environ.get("ADV_HOLDOUT", "5"))
-_perms_env = os.environ.get("ADV_PERMS", "").strip()
-ADV_PERMS: tuple[int, ...] = (
-    tuple(int(p) for p in _perms_env.split(",") if p.strip())
-    if _perms_env
-    else tuple(i for i in range(len(PERMUTATIONS)) if i != ADV_HOLDOUT)
+# Permutation id -> (green slot, blue slot, red slot), itertools order.
+# v1: 6 ids (unchanged numbering, held-out id 5). v2: 24 ids.
+PERMUTATIONS: tuple[tuple[int, int, int], ...] = tuple(itertools.permutations(range(len(BIN_SLOTS)), 3))
+DEFAULT_HOLDOUT = tuple(PERMUTATIONS.index(p) for p in _LAYOUT["held_out"])
+
+
+def _ids_from_env(name: str, default: tuple[int, ...]) -> tuple[int, ...]:
+    raw = os.environ.get(name, "").strip()
+    return tuple(int(p) for p in raw.split(",") if p.strip()) if raw else default
+
+
+ADV_HOLDOUT: tuple[int, ...] = _ids_from_env("ADV_HOLDOUT", DEFAULT_HOLDOUT)
+ADV_PERMS: tuple[int, ...] = _ids_from_env(
+    "ADV_PERMS", tuple(i for i in range(len(PERMUTATIONS)) if i not in ADV_HOLDOUT)
 )
-if not ADV_PERMS or any(p not in range(len(PERMUTATIONS)) for p in ADV_PERMS):
-    raise ValueError(f"ADV_PERMS must list ids in 0..{len(PERMUTATIONS) - 1}, got {ADV_PERMS}")
-print(f"[ADV] permutations={ADV_PERMS} (holdout={ADV_HOLDOUT}) table={[PERMUTATIONS[p] for p in ADV_PERMS]}")
+if not ADV_PERMS or any(p not in range(len(PERMUTATIONS)) for p in ADV_PERMS + ADV_HOLDOUT):
+    raise ValueError(f"ADV_PERMS/ADV_HOLDOUT must list ids in 0..{len(PERMUTATIONS) - 1}")
+if ADV_HOLDOUT != DEFAULT_HOLDOUT:
+    print(f"[ADV] WARNING: ADV_HOLDOUT={ADV_HOLDOUT} differs from the {ADV_LAYOUT} default {DEFAULT_HOLDOUT}")
+print(
+    f"[ADV] layout={ADV_LAYOUT} permutations={ADV_PERMS} holdout={ADV_HOLDOUT} "
+    f"bin_jitter={BIN_JITTER} table={[PERMUTATIONS[p] for p in ADV_PERMS]}"
+)
 
 # Blocks: the public eval layout of the Entry Level task, +/-4 cm.
 BLOCK_XY = {"green_block": (3.45, 0.82), "blue_block": (3.33, 0.82), "red_block": (3.39, 0.72)}
@@ -168,7 +208,13 @@ class shuffle_bins(ManagerTermBase):
         self._rng = random.Random(f"{seed}:bin_permutation")
         env.bin_permutation = [cfg.params["perm_ids"][0]] * env.num_envs
 
-    def __call__(self, env, env_ids: torch.Tensor | None, perm_ids: tuple[int, ...]):
+    def __call__(
+        self,
+        env,
+        env_ids: torch.Tensor | None,
+        perm_ids: tuple[int, ...],
+        jitter: tuple[float, float] = (0.0, 0.0),
+    ):
         ids = torch.arange(env.num_envs, device=env.device) if env_ids is None else env_ids
         chosen = [self._rng.choice(perm_ids) for _ in range(len(ids))]
         for k, env_id in enumerate(ids.tolist()):
@@ -179,13 +225,20 @@ class shuffle_bins(ManagerTermBase):
             root = asset.data.default_root_state[ids].clone()
             slot_ids = torch.tensor([PERMUTATIONS[p][color_idx] for p in chosen], device=env.device)
             root[:, 0:2] = slots[slot_ids]
+            if jitter[0] > 0.0 or jitter[1] > 0.0:
+                # Same private RNG as the order, so a seed reproduces positions too.
+                offsets = [
+                    (self._rng.uniform(-jitter[0], jitter[0]), self._rng.uniform(-jitter[1], jitter[1]))
+                    for _ in range(len(ids))
+                ]
+                root[:, 0:2] += torch.tensor(offsets, device=env.device, dtype=root.dtype)
             root[:, 0:3] += env.scene.env_origins[ids]
             asset.write_root_pose_to_sim(root[:, 0:7], env_ids=ids)
             asset.write_root_velocity_to_sim(torch.zeros_like(root[:, 7:13]), env_ids=ids)
 
 
-def shuffle_bins_event(perm_ids: tuple[int, ...]) -> EventTerm:
-    return EventTerm(func=shuffle_bins, mode="reset", params={"perm_ids": perm_ids})
+def shuffle_bins_event(perm_ids: tuple[int, ...], jitter: tuple[float, float] = (0.0, 0.0)) -> EventTerm:
+    return EventTerm(func=shuffle_bins, mode="reset", params={"perm_ids": perm_ids, "jitter": jitter})
 
 
 # ---------------------------------------------------------------------------
@@ -244,6 +297,7 @@ class ColorSortingEnvCfg(SingleArmFrankaTaskEnvCfg):
     # Bin orders drawn at reset and block jitter (m); eval files override these.
     bin_perms: tuple[int, ...] = ADV_PERMS
     block_jitter: float = BLOCK_JITTER
+    bin_jitter: tuple[float, float] = BIN_JITTER
     task_description_template: str = (
         "put the {green_block}, the {blue_block} and the {red_block} into the bins of the same color."
     )
@@ -283,7 +337,7 @@ class ColorSortingEnvCfg(SingleArmFrankaTaskEnvCfg):
             self,
             random_options=[
                 randomize_objects_apart(pose_ranges={name: dict(jitter) for name in BLOCK_NAMES}, min_distance=0.08),
-                shuffle_bins_event(tuple(self.bin_perms)),
+                shuffle_bins_event(tuple(self.bin_perms), tuple(self.bin_jitter)),
                 randomize_light_conditions(
                     "rect_light",
                     intensity_range=(2500.0, 8000.0),
