@@ -35,6 +35,7 @@ def main() -> None:
     task_id = resolve_task(args.eval_file)
     cfg = parse_env_cfg(task_id, device=args.device, num_envs=args.num_envs)
     cfg.seed = args.seed
+    cfg.use_joint_position_actions()
     env = gym.make(task_id, cfg=cfg).unwrapped
     print(f"[CHECK] task id: {task_id}", flush=True)
     print(f"[CHECK] bin_perms: {tuple(cfg.bin_perms)}  block_jitter: {cfg.block_jitter}", flush=True)

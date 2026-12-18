@@ -241,6 +241,9 @@ class ColorSortingEnvCfg(SingleArmFrankaTaskEnvCfg):
         "red_block": {"name": "triangle", "color": "red object"},
     }
     reference_weights: dict[str, float] = {"name": 0.5, "color": 0.5}
+    # Bin orders drawn at reset and block jitter (m); eval files override these.
+    bin_perms: tuple[int, ...] = ADV_PERMS
+    block_jitter: float = BLOCK_JITTER
     task_description_template: str = (
         "put the {green_block}, the {blue_block} and the {red_block} into the bins of the same color."
     )
@@ -275,12 +278,12 @@ class ColorSortingEnvCfg(SingleArmFrankaTaskEnvCfg):
 
         parse_usd_and_create_subassets(LIVING_ROOM_USD_PATH, self)
 
-        jitter = {"x": (-BLOCK_JITTER, BLOCK_JITTER), "y": (-BLOCK_JITTER, BLOCK_JITTER), "z": (0.0, 0.0)}
+        jitter = {"x": (-self.block_jitter, self.block_jitter), "y": (-self.block_jitter, self.block_jitter), "z": (0.0, 0.0)}
         domain_randomization(
             self,
             random_options=[
                 randomize_objects_apart(pose_ranges={name: dict(jitter) for name in BLOCK_NAMES}, min_distance=0.08),
-                shuffle_bins_event(ADV_PERMS),
+                shuffle_bins_event(tuple(self.bin_perms)),
                 randomize_light_conditions(
                     "rect_light",
                     intensity_range=(2500.0, 8000.0),
