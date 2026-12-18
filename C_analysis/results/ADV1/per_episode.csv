@@ -1,0 +1,81 @@
+run,episode,perm,status,n_correct,green,blue,red,green_into,blue_into,red_into
+68k-seen,0,2,succeeded,3,correct,correct,correct,,,
+68k-seen,1,4,succeeded,3,correct,correct,correct,,,
+68k-seen,2,1,succeeded,3,correct,correct,correct,,,
+68k-seen,3,0,succeeded,3,correct,correct,correct,,,
+68k-seen,4,2,succeeded,3,correct,correct,correct,,,
+68k-seen,5,4,succeeded,3,correct,correct,correct,,,
+68k-seen,6,1,succeeded,3,correct,correct,correct,,,
+68k-seen,7,1,succeeded,3,correct,correct,correct,,,
+68k-seen,8,1,succeeded,3,correct,correct,correct,,,
+68k-seen,9,3,succeeded,3,correct,correct,correct,,,
+68k-seen,10,1,succeeded,3,correct,correct,correct,,,
+68k-seen,11,0,succeeded,3,correct,correct,correct,,,
+68k-seen,12,2,succeeded,3,correct,correct,correct,,,
+68k-seen,13,2,succeeded,3,correct,correct,correct,,,
+68k-seen,14,1,succeeded,3,correct,correct,correct,,,
+68k-seen,15,0,succeeded,3,correct,correct,correct,,,
+68k-seen,16,0,succeeded,3,correct,correct,correct,,,
+68k-seen,17,0,succeeded,3,correct,correct,correct,,,
+68k-seen,18,0,failed,1,correct,dropped,dropped,,,
+68k-seen,19,0,succeeded,3,correct,correct,correct,,,
+68k-heldout,0,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,1,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,2,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,3,5,failed,1,correct,wrong_bin,dropped,,red bin (y=0.60),
+68k-heldout,4,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,5,5,failed,2,correct,wrong_bin,correct,,red bin (y=0.60),
+68k-heldout,6,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,7,5,failed,1,correct,wrong_bin,dropped,,red bin (y=0.60),
+68k-heldout,8,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,9,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,10,5,failed,1,correct,wrong_bin,dropped,,red bin (y=0.60),
+68k-heldout,11,5,failed,0,dropped,dropped,dropped,,,
+68k-heldout,12,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,13,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,14,5,failed,1,correct,wrong_bin,dropped,,red bin (y=0.60),
+68k-heldout,15,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,16,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,17,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,18,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+68k-heldout,19,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-seen,0,2,succeeded,3,correct,correct,correct,,,
+102k-seen,1,4,succeeded,3,correct,correct,correct,,,
+102k-seen,2,1,succeeded,3,correct,correct,correct,,,
+102k-seen,3,0,succeeded,3,correct,correct,correct,,,
+102k-seen,4,2,succeeded,3,correct,correct,correct,,,
+102k-seen,5,4,succeeded,3,correct,correct,correct,,,
+102k-seen,6,1,succeeded,3,correct,correct,correct,,,
+102k-seen,7,1,succeeded,3,correct,correct,correct,,,
+102k-seen,8,1,succeeded,3,correct,correct,correct,,,
+102k-seen,9,3,succeeded,3,correct,correct,correct,,,
+102k-seen,10,1,succeeded,3,correct,correct,correct,,,
+102k-seen,11,0,succeeded,3,correct,correct,correct,,,
+102k-seen,12,2,succeeded,3,correct,correct,correct,,,
+102k-seen,13,2,succeeded,3,correct,correct,correct,,,
+102k-seen,14,1,succeeded,3,correct,correct,correct,,,
+102k-seen,15,0,failed,0,dropped,dropped,dropped,,,
+102k-seen,16,0,succeeded,3,correct,correct,correct,,,
+102k-seen,17,0,succeeded,3,correct,correct,correct,,,
+102k-seen,18,0,failed,0,dropped,dropped,dropped,,,
+102k-seen,19,0,succeeded,3,correct,correct,correct,,,
+102k-heldout,0,5,failed,1,correct,dropped,wrong_bin,,,blue bin (y=0.80)
+102k-heldout,1,5,failed,0,wrong_bin,wrong_bin,wrong_bin,blue bin (y=0.80),green bin (y=1.00),green bin (y=1.00)
+102k-heldout,2,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,3,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,4,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,5,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,6,5,failed,1,correct,dropped,wrong_bin,,,blue bin (y=0.80)
+102k-heldout,7,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,8,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,9,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,10,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,11,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,12,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,13,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,14,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,15,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,16,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,17,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,18,5,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.60),blue bin (y=0.80)
+102k-heldout,19,5,failed,1,correct,dropped,wrong_bin,,,blue bin (y=0.80)

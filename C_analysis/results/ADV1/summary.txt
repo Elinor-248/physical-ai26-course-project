@@ -1,0 +1,62 @@
+
+=== 68k-seen ===
+eval file   eval_advanced/color_sorting_eval.py
+checkpoint  checkpoints/colorsort_act_v1_68k
+success     19/20 = 95%   (95% CI 76%-99%)
+blocks correct per episode   mean 2.90 / 3    distribution 0:0  1:1  2:0  3:19
+per block         correct   wrong_bin     dropped  not_lifted
+  green                20           0           0           0
+  blue                 19           0           1           0
+  red                  19           0           1           0
+per bin order  0: 6/7  1: 6/6  2: 4/4  3: 1/1  4: 2/2
+
+=== 68k-heldout ===
+eval file   eval_advanced/color_sorting_heldout_eval.py
+checkpoint  checkpoints/colorsort_act_v1_68k
+success     0/20 = 0%   (95% CI 0%-16%)
+blocks correct per episode   mean 1.00 / 3    distribution 0:1  1:18  2:1  3:0
+per block         correct   wrong_bin     dropped  not_lifted
+  green                19           0           1           0
+  blue                  0          19           1           0
+  red                   1          14           5           0
+per bin order  5: 0/20
+wrong-bin placements:
+  19 x blue -> red bin (y=0.60)
+  14 x red -> blue bin (y=0.80)
+
+=== 102k-seen ===
+eval file   eval_advanced/color_sorting_eval.py
+checkpoint  checkpoints/colorsort_act_v1_102k
+success     18/20 = 90%   (95% CI 70%-97%)
+blocks correct per episode   mean 2.70 / 3    distribution 0:2  1:0  2:0  3:18
+per block         correct   wrong_bin     dropped  not_lifted
+  green                18           0           2           0
+  blue                 18           0           2           0
+  red                  18           0           2           0
+per bin order  0: 5/7  1: 6/6  2: 4/4  3: 1/1  4: 2/2
+
+=== 102k-heldout ===
+eval file   eval_advanced/color_sorting_heldout_eval.py
+checkpoint  checkpoints/colorsort_act_v1_102k
+success     0/20 = 0%   (95% CI 0%-16%)
+blocks correct per episode   mean 0.95 / 3    distribution 0:1  1:19  2:0  3:0
+per block         correct   wrong_bin     dropped  not_lifted
+  green                19           1           0           0
+  blue                  0          17           3           0
+  red                   0          20           0           0
+per bin order  5: 0/20
+wrong-bin placements:
+  19 x red -> blue bin (y=0.80)
+  16 x blue -> red bin (y=0.60)
+  1 x green -> blue bin (y=0.80)
+  1 x blue -> green bin (y=1.00)
+  1 x red -> green bin (y=1.00)
+
+=== side by side ===
+run                     success       95% CI  mean correct
+68k-seen               19/20      76%-99%            2.90
+68k-heldout             0/20       0%-16%            1.00
+102k-seen              18/20      70%-97%            2.70
+102k-heldout            0/20       0%-16%            0.95
+
+per-episode table -> C_analysis/results/ADV1/per_episode.csv

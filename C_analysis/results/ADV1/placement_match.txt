@@ -1,0 +1,28 @@
+training demos: 89 episodes
+mean placement per order (x, y in m); order 5 = bin slot + mean demo offset (no demos)
+  order 0 [18 demos]  green (3.034, 0.595)  blue (3.033, 0.780)  red (3.001, 0.981)
+  order 1 [13 demos]  green (3.036, 0.586)  blue (3.034, 0.987)  red (3.003, 0.789)
+  order 2 [27 demos]  green (3.011, 0.777)  blue (3.039, 0.583)  red (3.004, 0.981)
+  order 3 [14 demos]  green (3.013, 0.775)  blue (3.034, 0.989)  red (3.021, 0.586)
+  order 4 [17 demos]  green (3.015, 0.972)  blue (3.029, 0.583)  red (3.008, 0.784)
+  order 5 [ 0 demos]  green (3.020, 0.981)  blue (3.034, 0.784)  red (3.007, 0.584)
+pick order in demos (first lifted first): order 0: green>blue>red x18; order 1: green>blue>red x13; order 2: green>blue>red x27; order 3: green>blue>red x14; order 4: green>blue>red x17
+check on demos: nearest order == own order for 89/89
+
+=== 68k-heldout (20 episodes) ===
+nearest order: 4: 19/20, 5: 1/20
+nearest == the episode's real order: 1/20
+mean distance to the real order's placements: 13.8 cm; to order 4's: 5.2 cm
+pick order: green>blue>red x20
+
+=== 102k-heldout (20 episodes) ===
+nearest order: 0: 1/20, 4: 19/20
+nearest == the episode's real order: 0/20
+mean distance to the real order's placements: 14.3 cm; to order 4's: 3.1 cm
+pick order: green>blue>red x20
+
+=== 68k-seen (20 episodes) ===
+nearest order: 0: 6/20, 1: 7/20, 2: 4/20, 3: 1/20, 4: 2/20
+nearest == the episode's real order: 19/20
+mean distance to the real order's placements: 2.2 cm; to order 4's: 22.0 cm
+pick order: green>blue>red x20
