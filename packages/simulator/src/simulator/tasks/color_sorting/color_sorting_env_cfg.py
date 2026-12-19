@@ -8,8 +8,8 @@ Bin order
 ---------
 Layout v1 (default, colorsort_sm_v1): three slots at x = 3.00, y = 0.60 / 0.80 / 1.00,
 6 permutations, id 5 (red, blue, green) held out.
-Layout v2 (ADV_LAYOUT=v2): four slots at y = 0.55 / 0.70 / 0.85 / 1.00, bins turned so the
-short side runs along y, and each bin shifted by up to +/-3 cm (x) and +/-1.5 cm (y) per
+Layout v2 (ADV_LAYOUT=v2): four slots at y = 0.63 / 0.76 / 0.89 / 1.02, bins turned so the
+short side runs along y, and each bin shifted by up to +/-3 cm (x) and +/-1 cm (y) per
 episode. Three of the four slots hold a bin, giving 24 permutations; four are held out.
 A permutation (g, b, r) gives the slot of the green, blue and red bin. The order is
 recorded through the bins' start positions (``object_position.<color>_bin``).
@@ -91,8 +91,8 @@ LAYOUTS = {
     },
     "v2": {
         "rot": (1.0, 0.0, 0.0, 0.0),
-        "slots": ((3.00, 0.55), (3.00, 0.70), (3.00, 0.85), (3.00, 1.00)),
-        "jitter": (0.03, 0.015),
+        "slots": ((3.00, 0.63), (3.00, 0.76), (3.00, 0.89), (3.00, 1.02)),
+        "jitter": (0.03, 0.01),
         # (3, 2, 1) = red 0.70, blue 0.85, green 1.00: the v1 held-out order on the far three
         # slots. Its sibling (3, 1, 2), with red and blue swapped, stays in training.
         "held_out": ((3, 2, 1), (1, 3, 0), (2, 0, 3), (0, 2, 1)),

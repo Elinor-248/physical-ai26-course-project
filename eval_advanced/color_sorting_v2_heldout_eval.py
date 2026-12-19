@@ -5,7 +5,7 @@ module is first imported:
 
     ADV_LAYOUT=v2 python scripts/rollout.py --task eval_advanced/color_sorting_v2_heldout_eval.py --seed 42 ...
 
-Layout v2: four bin slots (y = 0.55 / 0.70 / 0.85 / 1.00), three bins per episode,
+Layout v2: four bin slots (y = 0.63 / 0.76 / 0.89 / 1.02), three bins per episode,
 24 bin orders, bins shifted per episode. Evaluation shifts are smaller than in training
 (+/-2 cm x, +/-1 cm y vs +/-3 cm, +/-1.5 cm), like the blocks (+/-3 cm vs +/-4 cm).
 Everything else matches color_sorting_eval.py.
