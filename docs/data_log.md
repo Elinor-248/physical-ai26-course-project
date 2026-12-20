@@ -60,3 +60,91 @@ Five rounds ended at 0/8 right after they started. All envs share one timeline, 
 - Held-out evaluation: set `ADV_PERMS=5` to test the bin order that never appears in training.
 - An evaluation file for this task under `eval/` does not exist yet.
 - For reference, V2 (58 episodes) reached 9/20 at 68K steps. This dataset has about 50% more episodes, so I suggest checking at least 68K and 100K steps.
+
+### Dataset v2 (layout v2)
+
+#### Why v2
+
+The policy trained on v1 scored 0/20 on the held-out bin order (red, blue, green). In
+v1 the green bin sits in the far slot in only one training order (blue, red, green), so
+the policy learned "green bin far -> use that order" instead of reading the color of
+each bin. It placed green correctly and swapped blue and red every time. With only three
+slots, any held-out order shares a cue with exactly one training order, so position
+jitter alone cannot remove this shortcut. v2 adds a fourth slot so that the same cue
+appears with several different red and blue positions in training.
+
+#### Layout changes (`ADV_LAYOUT=v2`)
+
+| Item | v1 | v2 |
+|---|---|---|
+| Slots (y, all at x = 3.00) | 0.60, 0.80, 1.00 | 0.63, 0.76, 0.89, 1.02 (3 of 4 used per episode) |
+| Bin yaw | long side along y | turned 90 degrees, short side (~10.4 cm) along y |
+| Bin orders | 6, id 5 held out | 24, ids 2, 10, 13, 23 held out |
+| Bin position jitter (train) | none | x +/-3 cm, y +/-1 cm |
+| Bin position jitter (eval) | none | x +/-2 cm, y +/-1 cm |
+
+Held-out id 23 = (3, 2, 1): red, blue, green from near to far, the same color order as
+v1 id 5. Its sibling id 21 = (3, 1, 2), with red and blue swapped, is in training.
+Every (color, slot) pair appears in at least 4 training orders.
+
+v1 behavior is unchanged when `ADV_LAYOUT` is unset.
+
+#### Pilot runs (4 envs, 16 attempts each)
+
+| Slots (y) | Success | Note |
+|---|---|---|
+| 0.55, 0.70, 0.85, 1.00 | 6/16 | slot 0.55 placed 5/11 vs 10/13, 9/12, 10/12 for the others; too close to the robot base (y = 0.35) |
+| 0.63, 0.76, 0.89, 1.02 | 10/16 | used for collection |
+
+#### Collection
+
+| Item | Value |
+|---|---|
+| Dataset | `PhysicalTIIPM/colorsort_sm_v2` |
+| Revision | `4eaefe4c28314b003b3bbfa62f3c4e6d15b66ab2` |
+| Successful episodes | 107 |
+| Attempts | 200 (54% success) |
+| Frames | 262,114 |
+| Seed | 6001 |
+| Parallel envs | 8 |
+| Date and machine | Dec 19-20, 2026, GlowsAI RTX 4090, about 12 hours |
+
+Command:
+
+```bash
+ADV_LAYOUT=v2 python -u scripts/datagen/generate.py --task HCIS-ColorSorting-SingleArm-v0 \
+  --num_envs 8 --num_demos 200 --seed 6001 --headless --enable_cameras \
+  --record --use_lerobot_recorder --lerobot_dataset_repo_id PhysicalTIIPM/colorsort_sm_v2
+```
+
+Successes per round (8 envs each):
+
+| Round | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Success | 6 | 5 | 7 | 8 | 7 | 6 | 7 | 7 | 6 | 0 | 4 | 6 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 7 | 6 | 4 | 6 |
+
+Nine rounds ended at 0/8 right after they started: all envs share one timeline and the
+round stops early only when every env fails, so these were rounds where all eight envs
+missed the first grasp. They saved no frames. Three episodes were aborted because an
+object fell off the table. Excluding the 0/8 rounds, the success rate was 107/136 (79%).
+
+#### Checks (`A_tools/scan_bin_perms.py --layout v2`, `A_tools/scan_diversity.py`)
+
+- All 20 training orders present (2-10 episodes each); all 4 held-out orders have 0 episodes.
+- Sibling of the key held-out order, id 21 (blue, red, green on the far three slots): 7 episodes.
+- Bin offsets from slot centers: x -0.030..+0.030 m, y -0.010..+0.010 m.
+- Block start positions within +/-4 cm of the eval layout; all 2x2 eval-region cells covered for each block.
+- Lighting 2504-7987 intensity, 3028-6499 K; all 9 cells covered.
+- Task text: color 59, name 48.
+- Episode length 39.1-42.0 s.
+
+#### Handoff to B
+
+- Train on `PhysicalTIIPM/colorsort_sm_v2` at the revision above, with the same settings as v1 (68K and 102K steps), so any change in success comes from the data.
+- Prefix every training and evaluation command with `ADV_LAYOUT=v2`.
+- Do not set `ADV_HOLDOUT=5` (remove line 31 of `C_analysis/run_adv.sh`). With `ADV_LAYOUT=v2` that value is wrong and the environment prints a warning.
+- Evaluation files in `eval_advanced/`:
+  - `color_sorting_v2_eval.py`: the 20 training orders.
+  - `color_sorting_v2_heldout_eval.py`: id 23 only, compare with v1 (0/20).
+  - `color_sorting_v2_heldout_all_eval.py`: all 4 held-out orders.
+- `C_analysis/adv_summary.py` and `adv_placement_match.py` hard-code the v1 bin yaw and slots. For v2 use `BIN_ROT = (1, 0, 0, 0)` and slots y = 0.63 / 0.76 / 0.89 / 1.02.
