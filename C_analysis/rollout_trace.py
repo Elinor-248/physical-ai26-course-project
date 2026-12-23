@@ -559,6 +559,22 @@ def open_rollout_log(env_cfg, task_id: str, env) -> RolloutLogWriter:
     return writer
 
 
+
+def reset_rollout_round(env, episode_start: int):
+    """Same as scripts/rollout.py (course update 12/14): key reset factors by counted episode id.
+
+    The reset events read these ids so every episode's object positions and lighting come from
+    the seed and the episode index alone. Auto-resets of envs that finish early then cannot shift
+    later episodes, so two checkpoints or two action horizons see the same scenes.
+    """
+    env._rollout_episode_ids = [episode_start + env_id for env_id in range(env.num_envs)]
+    env._rollout_explicit_reset = True
+    try:
+        return env.reset()
+    finally:
+        env._rollout_explicit_reset = False
+
+
 def main():
     task_id = resolve_task(args_cli.task)
     args_cli.task = task_id
@@ -600,7 +616,7 @@ def main():
     # (`self._data.root_link_pose_w[env_ids] = ...`) on an inference tensor and
     # raises "Inplace update to inference tensor outside InferenceMode".
     with torch.inference_mode():
-        obs_dict, _ = env.reset()
+        obs_dict, _ = reset_rollout_round(env, 0)
         rollout_log = open_rollout_log(env_cfg, task_id, env)
     print("[rollout] env.reset() returned", flush=True)
 
@@ -717,7 +733,7 @@ def main():
 
         if needs_reset:
             with torch.inference_mode():
-                obs_dict, _ = env.reset()
+                obs_dict, _ = reset_rollout_round(env, episodes_done)
         needs_reset = True
         # Initial positions and lighting of this round's episodes, right after the reset randomized them.
         with torch.inference_mode():
@@ -727,6 +743,8 @@ def main():
         controller.reset()
         done_mask = torch.zeros(num_envs, dtype=torch.bool, device=env.device)
         success_mask = torch.zeros(num_envs, dtype=torch.bool, device=env.device)
+        # As in scripts/rollout.py: envs beyond this round's count are inactive.
+        done_mask[batch:] = True
         trace_step = 0
         # C-stage fix: one row buffer per env of this round; rows get the episode outcome at round end.
         trace_rows = {e: [] for e in range(batch)}
