@@ -1,0 +1,7 @@
+horizon,color,first_lift_n,attempted_n,recovered_n,first_failed_n,first_xy_cm_median,empty_n,lift_n,in_box_n
+100,green,4,19,0,15,5.75,43,4,4
+100,blue,4,19,0,15,6.42,37,4,4
+100,red,4,4,0,0,2.35,0,4,4
+50,green,15,19,0,4,1.30,6,15,15
+50,blue,13,15,0,2,3.97,2,13,13
+50,red,11,12,0,1,2.49,1,11,10
