@@ -216,7 +216,17 @@ class shuffle_bins(ManagerTermBase):
         jitter: tuple[float, float] = (0.0, 0.0),
     ):
         ids = torch.arange(env.num_envs, device=env.device) if env_ids is None else env_ids
-        chosen = [self._rng.choice(perm_ids) for _ in range(len(ids))]
+        # In rollout (course update 12/14) each env carries a counted episode id. Then the order and
+        # the bin offsets come from the seed and that id alone, so every checkpoint and every action
+        # horizon sees the same bins in episode k, and an auto-reset of an early finisher keeps them.
+        # Data collection sets no ids and uses the shared private RNG exactly as before.
+        episode_ids = getattr(env, "_rollout_episode_ids", None)
+        if episode_ids is not None:
+            seed = env.cfg.seed if env.cfg.seed is not None else 0
+            rngs = [random.Random(f"{seed}:bin_permutation:{int(episode_ids[e])}") for e in ids.tolist()]
+        else:
+            rngs = None
+        chosen = [(rngs[k] if rngs else self._rng).choice(perm_ids) for k in range(len(ids))]
         for k, env_id in enumerate(ids.tolist()):
             env.bin_permutation[env_id] = chosen[k]
         slots = torch.tensor(BIN_SLOTS, device=env.device, dtype=torch.float32)
@@ -228,8 +238,9 @@ class shuffle_bins(ManagerTermBase):
             if jitter[0] > 0.0 or jitter[1] > 0.0:
                 # Same private RNG as the order, so a seed reproduces positions too.
                 offsets = [
-                    (self._rng.uniform(-jitter[0], jitter[0]), self._rng.uniform(-jitter[1], jitter[1]))
-                    for _ in range(len(ids))
+                    ((rngs[k] if rngs else self._rng).uniform(-jitter[0], jitter[0]),
+                     (rngs[k] if rngs else self._rng).uniform(-jitter[1], jitter[1]))
+                    for k in range(len(ids))
                 ]
                 root[:, 0:2] += torch.tensor(offsets, device=env.device, dtype=root.dtype)
             root[:, 0:3] += env.scene.env_origins[ids]
