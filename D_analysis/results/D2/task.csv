@@ -1,0 +1,5 @@
+horizon,n,success_n,fail_to_pass,pass_to_fail,empty_closes,episodes_with_ge2_empty,median_success_s
+100,20,7,0,0,61,13,39.82
+50,20,15,9,1,12,4,39.95
+25,20,0,0,7,15,0,
+10,20,0,0,7,16,0,
