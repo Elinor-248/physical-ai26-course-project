@@ -21,6 +21,9 @@
 - partial metric：每回合 correct 的顆數（0-3），報告平均值與分布。
 - wrong_bin 會另外列出放進了哪個顏色的箱子、那個箱子在哪個位置（y=0.60 / 0.80 / 1.00），
   用來判斷模型是看顏色，還是去訓練時常見的位置放。
+
+Layout v1 / v2 由 log 標頭的 eval 檔名自動判斷（檔名含 color_sorting_v2 = v2）。v2 有 4 個格子、24 種排列，
+箱子轉 90 度，每回合有小幅偏移，所以排列改用「最近的格子」判斷。
 """
 from __future__ import annotations
 
@@ -39,9 +42,26 @@ BIN_RANGE = {
     "y": (-0.1059 * BIN_SCALE + SHRINK, 0.1032 * BIN_SCALE - SHRINK),
     "z": (0.0, 0.10),
 }
-BIN_ROT = (0.707, 0.0, 0.0, 0.707)  # bins are kinematic and keep this yaw
-PERMUTATIONS = list(itertools.permutations(range(3)))  # perm id -> (green slot, blue slot, red slot)
-SLOT_NAME = {0: "y=0.60", 1: "y=0.80", 2: "y=1.00"}
+# Keep in sync with LAYOUTS in color_sorting_env_cfg.py. perm id -> (green slot, blue slot, red slot).
+LAYOUTS = {
+    "v1": {"rot": (0.707, 0.0, 0.0, 0.707), "slot_y": (0.60, 0.80, 1.00), "held_out": {5}},
+    "v2": {"rot": (1.0, 0.0, 0.0, 0.0), "slot_y": (0.63, 0.76, 0.89, 1.02), "held_out": {2, 10, 13, 23}},
+}
+for _l in LAYOUTS.values():
+    _l["perms"] = list(itertools.permutations(range(len(_l["slot_y"])), 3))
+
+
+def layout_of(eval_file: str) -> str:
+    return "v2" if "color_sorting_v2" in eval_file else "v1"
+
+
+def expected_perms(eval_file: str) -> set[int]:
+    lay = LAYOUTS[layout_of(eval_file)]
+    if "heldout_all" in eval_file:
+        return set(lay["held_out"])
+    if "heldout" in eval_file:
+        return {5} if layout_of(eval_file) == "v1" else {23}
+    return set(range(len(lay["perms"]))) - lay["held_out"]
 LIFT_M, SETTLE_S = 0.05, 0.5
 OUTCOMES = ("correct", "wrong_bin", "dropped", "not_lifted")
 
@@ -56,18 +76,16 @@ def quat_rotate_inverse(q, v):
     return [v[0] + w * tx + (y * tz - z * ty), v[1] + w * ty + (z * tx - x * tz), v[2] + w * tz + (x * ty - y * tx)]
 
 
-def in_bin(p, bin_pos) -> bool:
-    off = quat_rotate_inverse(BIN_ROT, [p[i] - bin_pos[i] for i in range(3)])
+def in_bin(p, bin_pos, rot) -> bool:
+    off = quat_rotate_inverse(rot, [p[i] - bin_pos[i] for i in range(3)])
     return all(BIN_RANGE[a][0] < off[i] < BIN_RANGE[a][1] for i, a in enumerate("xyz"))
 
 
-def perm_id(bins: dict) -> int:
-    ys = [bins[f"{c}_bin"][1] for c in COLORS]
-    order = sorted(range(3), key=lambda i: ys[i])
-    slots = [0, 0, 0]
-    for slot, color_idx in enumerate(order):
-        slots[color_idx] = slot
-    return PERMUTATIONS.index(tuple(slots))
+def perm_id(bins: dict, lay: dict) -> int:
+    """Nearest slot of every bin -> permutation id."""
+    ys = lay["slot_y"]
+    slots = tuple(min(range(len(ys)), key=lambda s: abs(ys[s] - bins[f"{c}_bin"][1])) for c in COLORS)
+    return lay["perms"].index(slots)
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -100,40 +118,43 @@ def read_trace(path: str) -> dict[int, list[dict]]:
     return rows
 
 
-def block_outcome(color: str, rows: list[dict], bins: dict) -> tuple[str, str | None]:
+def block_outcome(color: str, rows: list[dict], bins: dict, rot) -> tuple[str, str | None]:
     last = rows[-1]
     pos = [float(last[f"{color}_{a}"]) for a in "xyz"]
     for other in COLORS:
-        if in_bin(pos, bins[f"{other}_bin"]):
+        if in_bin(pos, bins[f"{other}_bin"], rot):
             return ("correct", None) if other == color else ("wrong_bin", other)
     settle = next((r for r in rows if float(r["time_s"]) >= SETTLE_S), rows[0])
     z0 = float(settle[f"{color}_z"])
-    zmax = max(float(r[f"{color}_z"]) for r in rows)
+    # Only after the block has settled: at reset it spawns above the table and falls, and counting that
+    # fall as a lift would report a block that was never grasped as "dropped".
+    zmax = max((float(r[f"{color}_z"]) for r in rows if float(r["time_s"]) >= SETTLE_S), default=z0)
     return ("dropped" if zmax - z0 >= LIFT_M else "not_lifted"), None
 
 
 def summarize(label: str, jsonl: str, trace: str) -> tuple[dict, list[dict]]:
     header, episodes = read_rollout(jsonl)
     traces = read_trace(trace)
-    expect = "heldout" if "heldout" in str(header.get("eval_file", "")) else "seen"
+    eval_file = str(header.get("eval_file", ""))
+    lay = LAYOUTS[layout_of(eval_file)]
 
     per_episode = []
     for ep, rec in sorted(episodes.items()):
         objs = rec["factors"]["object_position"]
         bins = {f"{c}_bin": objs[f"{c}_bin"] for c in COLORS}
-        pid = perm_id(bins)
+        pid = perm_id(bins, lay)
         succeeded = rec["status"] == "succeeded"
         row = {"run": label, "episode": ep, "perm": pid, "status": rec["status"], "has_trace": ep in traces}
         for c in COLORS:
             if succeeded:
                 out, into = "correct", None
             elif ep in traces:
-                out, into = block_outcome(c, traces[ep], bins)
+                out, into = block_outcome(c, traces[ep], bins, lay["rot"])
             else:
                 out, into = "no_trace", None
             row[c] = out
             if into:
-                row[f"{c}_into"] = f"{into} bin ({SLOT_NAME[PERMUTATIONS[pid][COLORS.index(into)]]})"
+                row[f"{c}_into"] = f"{into} bin (y={lay['slot_y'][lay['perms'][pid][COLORS.index(into)]]:.2f})"
         row["n_correct"] = sum(row[c] == "correct" for c in COLORS)
         per_episode.append(row)
 
@@ -141,10 +162,9 @@ def summarize(label: str, jsonl: str, trace: str) -> tuple[dict, list[dict]]:
     k = sum(r["status"] == "succeeded" for r in per_episode)
     perms = Counter(r["perm"] for r in per_episode)
     warn = []
-    if expect == "heldout" and set(perms) != {5}:
-        warn.append(f"heldout run but bin orders {dict(perms)}")
-    if expect == "seen" and 5 in perms:
-        warn.append(f"seen run but bin order 5 appears {perms[5]} times")
+    unexpected = {p: c for p, c in perms.items() if p not in expected_perms(eval_file)}
+    if unexpected:
+        warn.append(f"bin orders this eval file should not contain: {unexpected}")
     missing = sum(not r["has_trace"] for r in per_episode)
     if missing:
         warn.append(f"{missing} episode(s) have no trace rows; their block outcomes are unknown")

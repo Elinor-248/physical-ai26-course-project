@@ -1,0 +1,93 @@
+=== v2_heldout: old = v2 102K, new = v3 102K ===
+episodes 20, same initial positions (within 2 mm): 20/20
+success        old  1  new  0   lost 1, gained 0, McNemar p = 1.000
+green correct  old 18  new 17   lost 3, gained 2, McNemar p = 1.000
+blue correct   old  2  new  2   lost 2, gained 2, McNemar p = 1.000
+red correct    old 13  new  5   lost 10, gained 2, McNemar p = 0.039
+order 23 (3, 2, 1), 20 episodes: success 1 -> 0
+    green  correct x18, in blue bin x1, not_lifted x1  ->  correct x17, dropped x2, in blue bin x1
+    blue   in red bin x13, dropped x4, correct x2, not_lifted x1  ->  in red bin x11, dropped x7, correct x2
+    red    correct x13, dropped x6, not_lifted x1  ->  dropped x8, in blue bin x6, correct x5, in green bin x1
+
+=== v2_seen: old = v2 102K, new = v3 102K ===
+episodes 20, same initial positions (within 2 mm): 20/20
+success        old 10  new 10   lost 5, gained 5, McNemar p = 1.000
+green correct  old 18  new 20   lost 0, gained 2, McNemar p = 0.500
+blue correct   old 16  new 12   lost 5, gained 1, McNemar p = 0.219
+red correct    old 13  new 15   lost 3, gained 5, McNemar p = 0.727
+order 3 (0, 2, 3), 2 episodes: success 2 -> 1
+    green  correct x2  ->  correct x2
+    blue   correct x2  ->  dropped x1, correct x1
+    red    correct x2  ->  correct x2
+order 4 (0, 3, 1), 1 episodes: success 0 -> 1
+    green  correct x1  ->  correct x1
+    blue   correct x1  ->  correct x1
+    red    dropped x1  ->  correct x1
+order 6 (1, 0, 2), 3 episodes: success 0 -> 1
+    green  correct x2, not_lifted x1  ->  correct x3
+    blue   correct x2, dropped x1  ->  correct x2, dropped x1
+    red    dropped x1, not_lifted x1, in green bin x1  ->  correct x2, in green bin x1
+order 7 (1, 0, 3), 1 episodes: success 0 -> 1
+    green  correct x1  ->  correct x1
+    blue   correct x1  ->  correct x1
+    red    dropped x1  ->  correct x1
+order 8 (1, 2, 0), 1 episodes: success 1 -> 1
+    green  correct x1  ->  correct x1
+    blue   correct x1  ->  correct x1
+    red    correct x1  ->  correct x1
+order 9 (1, 2, 3), 1 episodes: success 0 -> 1
+    green  dropped x1  ->  correct x1
+    blue   correct x1  ->  correct x1
+    red    correct x1  ->  correct x1
+order 12 (2, 0, 1), 1 episodes: success 1 -> 1
+    green  correct x1  ->  correct x1
+    blue   correct x1  ->  correct x1
+    red    correct x1  ->  correct x1
+order 14 (2, 1, 0), 1 episodes: success 0 -> 0
+    green  correct x1  ->  correct x1
+    blue   dropped x1  ->  in red bin x1
+    red    correct x1  ->  dropped x1
+order 15 (2, 1, 3), 3 episodes: success 2 -> 1
+    green  correct x3  ->  correct x3
+    blue   correct x3  ->  dropped x1, correct x1, in green bin x1
+    red    correct x2, dropped x1  ->  correct x3
+order 16 (2, 3, 0), 1 episodes: success 1 -> 1
+    green  correct x1  ->  correct x1
+    blue   correct x1  ->  correct x1
+    red    correct x1  ->  correct x1
+order 19 (3, 0, 2), 3 episodes: success 3 -> 1
+    green  correct x3  ->  correct x3
+    blue   correct x3  ->  correct x2, dropped x1
+    red    correct x3  ->  dropped x2, correct x1
+order 21 (3, 1, 2), 1 episodes: success 0 -> 0
+    green  correct x1  ->  correct x1
+    blue   dropped x1  ->  dropped x1
+    red    in blue bin x1  ->  dropped x1
+order 22 (3, 2, 0), 1 episodes: success 0 -> 0
+    green  correct x1  ->  correct x1
+    blue   dropped x1  ->  dropped x1
+    red    correct x1  ->  correct x1
+
+=== v2_heldout_all: old = v2 102K, new = v3 102K ===
+episodes 20, same initial positions (within 2 mm): 20/20
+success        old  4  new  5   lost 2, gained 3, McNemar p = 1.000
+green correct  old 18  new 18   lost 1, gained 1, McNemar p = 1.000
+blue correct   old  9  new 15   lost 0, gained 6, McNemar p = 0.031
+red correct    old 12  new  9   lost 7, gained 4, McNemar p = 0.549
+order 2 (0, 2, 1), 5 episodes: success 1 -> 2
+    green  correct x5  ->  correct x5
+    blue   correct x3, dropped x2  ->  correct x5
+    red    correct x3, in blue bin x2  ->  not_lifted x2, correct x2, dropped x1
+order 10 (1, 3, 0), 7 episodes: success 2 -> 1
+    green  correct x5, not_lifted x2  ->  correct x6, dropped x1
+    blue   dropped x4, correct x3  ->  correct x7
+    red    correct x5, not_lifted x2  ->  in green bin x4, in blue bin x1, dropped x1, correct x1
+order 13 (2, 0, 3), 3 episodes: success 1 -> 2
+    green  correct x3  ->  correct x2, dropped x1
+    blue   correct x3  ->  correct x3
+    red    in green bin x2, correct x1  ->  correct x3
+order 23 (3, 2, 1), 5 episodes: success 0 -> 0
+    green  correct x5  ->  correct x5
+    blue   in red bin x4, dropped x1  ->  dropped x4, in red bin x1
+    red    correct x3, in blue bin x1, dropped x1  ->  correct x3, dropped x2
+

@@ -1,0 +1,46 @@
+
+=== v3-102k-h100-B-seen ===
+eval file   eval_advanced/color_sorting_v2_eval.py
+checkpoint  outputs/train/colorsort_act_v3/checkpoints/102000/pretrained_model
+success     10/20 = 50%   (95% CI 30%-70%)
+blocks correct per episode   mean 2.35 / 3    distribution 0:0  1:3  2:7  3:10
+per block         correct   wrong_bin     dropped  not_lifted
+  green                20           0           0           0
+  blue                 12           2           6           0
+  red                  15           1           4           0
+per bin order  3: 1/2  4: 1/1  6: 1/3  7: 1/1  8: 1/1  9: 1/1  12: 1/1  14: 0/1  15: 1/3  16: 1/1  19: 1/3  21: 0/1  22: 0/1
+wrong-bin placements:
+  1 x red -> green bin (y=0.76)
+  1 x blue -> red bin (y=0.63)
+  1 x blue -> green bin (y=0.89)
+
+=== v3-102k-h100-B-heldout ===
+eval file   eval_advanced/color_sorting_v2_heldout_eval.py
+checkpoint  outputs/train/colorsort_act_v3/checkpoints/102000/pretrained_model
+success     0/20 = 0%   (95% CI 0%-16%)
+blocks correct per episode   mean 1.20 / 3    distribution 0:1  1:14  2:5  3:0
+per block         correct   wrong_bin     dropped  not_lifted
+  green                17           1           2           0
+  blue                  2          11           7           0
+  red                   5           7           8           0
+per bin order  23: 0/20
+wrong-bin placements:
+  11 x blue -> red bin (y=0.76)
+  6 x red -> blue bin (y=0.89)
+  1 x green -> blue bin (y=0.89)
+  1 x red -> green bin (y=1.02)
+
+=== v3-102k-h100-B-heldout_all ===
+eval file   eval_advanced/color_sorting_v2_heldout_all_eval.py
+checkpoint  outputs/train/colorsort_act_v3/checkpoints/102000/pretrained_model
+success     5/20 = 25%   (95% CI 11%-47%)
+blocks correct per episode   mean 2.10 / 3    distribution 0:0  1:3  2:12  3:5
+per block         correct   wrong_bin     dropped  not_lifted
+  green                18           0           2           0
+  blue                 15           1           4           0
+  red                   9           5           4           2
+per bin order  2: 2/5  10: 1/7  13: 2/3  23: 0/5
+wrong-bin placements:
+  4 x red -> green bin (y=0.76)
+  1 x blue -> red bin (y=0.76)
+  1 x red -> blue bin (y=1.02)
