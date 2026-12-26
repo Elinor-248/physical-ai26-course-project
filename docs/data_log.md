@@ -123,7 +123,7 @@ Successes per round (8 envs each):
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Success | 6 | 5 | 7 | 8 | 7 | 6 | 7 | 7 | 6 | 0 | 4 | 6 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 7 | 6 | 4 | 6 |
 
-Nine rounds ended at 0/8 right after they started: all envs share one timeline and the
+Eight rounds ended at 0/8 right after they started: all envs share one timeline and the
 round stops early only when every env fails, so these were rounds where all eight envs
 missed the first grasp. They saved no frames. Three episodes were aborted because an
 object fell off the table. Excluding the 0/8 rounds, the success rate was 107/136 (79%).

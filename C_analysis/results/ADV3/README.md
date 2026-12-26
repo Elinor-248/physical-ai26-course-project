@@ -9,7 +9,8 @@ round 8, 6, 8, 0), merged with `colorsort_sm_v2` @4eaefe4c28314b003b3bbfa62f3c4e
 `C_analysis/merge_v3.py`. Result: 129 episodes, 315,318 frames; orders 10, 13 and 23 have 0 episodes.
 Model: ACT from scratch, same settings as ADV2 (102,000 steps, seed 1000).
 Checkpoint 102K: sha256 813b585cfd1176c1fe8d9f84591e012c988f2b9cb16e9892e63b87ddc7a924a6.
-The new dataset and this checkpoint are not on Hugging Face yet.
+Hugging Face: dataset `PhysicalTIIPM/colorsort_sm_v3_id2` @e49c26e3fc982a25dcad453d18042bd341179b82,
+checkpoint `PhysicalTIIPM/colorsort_act_v3_102k` @04852bd0fc23405cc0f4f84f32bd60fe3769a68c.
 
 Evaluation: horizon 100, 20 episodes per test, 4 envs, seed 42, the same initial states as the ADV2 "B" runs.
 Order 2 is now a training order, so only 10, 13 and 23 count as held out for this model.

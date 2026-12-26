@@ -14,13 +14,16 @@ branch `advanced_project`.
 |---|---|---|---|---|---|
 | `PhysicalTIIPM/colorsort_sm_v1` | 89 | 216,831 | layout v1, 0-4 | 4001 | 5dc029d3351dfca9176180b59bcfe3d5ad306d52 |
 | `PhysicalTIIPM/colorsort_sm_v2` | 107 | 262,114 | layout v2, 20 orders | 6001 | 4eaefe4c28314b003b3bbfa62f3c4e6d15b66ab2 |
-| `colorsort_sm_v3_id2` | 22 | 53,204 | layout v2, order 2 | 7002 | TODO: not on Hugging Face yet |
+| `PhysicalTIIPM/colorsort_sm_v3_id2` | 22 | 53,204 | layout v2, order 2 | 7002 | e49c26e3fc982a25dcad453d18042bd341179b82 |
 | `colorsort_sm_v3` = v2 + v3_id2 | 129 | 315,318 | layout v2, 21 orders | | rebuilt by `merge_v3.py` |
 
 - [ ] Download v2:
   `hf download PhysicalTIIPM/colorsort_sm_v2 --repo-type dataset --revision 4eaefe4c28314b003b3bbfa62f3c4e6d15b66ab2 --local-dir datasets/PhysicalTIIPM/colorsort_sm_v2`
 - [ ] Check the bin orders: `python A_tools/scan_bin_perms.py datasets/PhysicalTIIPM/colorsort_sm_v2 --layout v2`
-- [ ] Record the extra order 2 episodes (simulator shell):
+- [ ] Download the extra order 2 episodes:
+  `hf download PhysicalTIIPM/colorsort_sm_v3_id2 --repo-type dataset --revision e49c26e3fc982a25dcad453d18042bd341179b82 --local-dir datasets/PhysicalTIIPM/colorsort_sm_v3_id2`
+
+These episodes were recorded with (simulator shell; not needed after the download):
 
 ```bash
 ADV_LAYOUT=v2 ADV_PERMS=2 python -u scripts/datagen/generate.py --task HCIS-ColorSorting-SingleArm-v0 \
@@ -39,6 +42,16 @@ front camera, wrist camera.
 
 - [ ] v2: `DATA=colorsort_sm_v2 JOB=colorsort_act_v2 STEPS=102000 SAVE_FREQ=34000 bash C_analysis/run_train.sh train`
 - [ ] v3: `DATA=colorsort_sm_v3 JOB=colorsort_act_v3 STEPS=102000 SAVE_FREQ=34000 bash C_analysis/run_train.sh train`
+- [ ] v2 with bin coordinates (diagnostic): `bash C_analysis/run_a.sh check`, then `bash C_analysis/run_a.sh full`
+  (downloads v2, trains, and runs the three tests)
+
+Trained checkpoints on Hugging Face:
+
+| Model | Repository | Revision |
+|---|---|---|
+| v2, 102K | `PhysicalTIIPM/colorsort_act_v2_102k` | 9c283fdd387bf16d4995a56972237f1bc4405bbc |
+| v3, 102K | `PhysicalTIIPM/colorsort_act_v3_102k` | 04852bd0fc23405cc0f4f84f32bd60fe3769a68c |
+| v2 with bin coordinates, 102K | `PhysicalTIIPM/colorsort_act_v2_binpos_102k` | 8c9a4f6a769bd01eca59a989c55c542cc76bb2e0 |
 
 ## 4. Evaluation protocol
 
@@ -71,12 +84,12 @@ bash C_analysis/run_adv.sh v2_heldout
 |---|---|---|---|
 | v2 | 10/20 | 1/20 | 4/20 |
 | v3 | 10/20 | 0/20 | 5/20 |
+| v2 with bin coordinates | 12/20 | 0/20 | 5/20 |
 
-Details: `C_analysis/results/ADV1`, `ADV2`, `ADV3`. The initial states should match these logs. Success counts can
+Details: `C_analysis/results/ADV1`, `ADV2`, `ADV3`, `ADV4`. The initial states should match these logs. Success counts can
 still differ, because GPU training and simulation were not checked to be bit-for-bit reproducible.
 
 ## 6. Still open
 
-- [ ] Upload `colorsort_sm_v3_id2` and the v2 and v3 checkpoints to Hugging Face, then fill in the revisions
 - [ ] Extend the ontology-based verification (`scripts/store.py`) to check bin orders. For now the check is
       `A_tools/scan_bin_perms.py`, outside the ontology.

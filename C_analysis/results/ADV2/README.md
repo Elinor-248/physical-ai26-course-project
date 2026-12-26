@@ -6,8 +6,8 @@ ACT defaults (chunk 100, ResNet-18, lr 1e-5), batch 8, seed 1000, 102,000 steps,
 
 | Checkpoint | sha256 of model.safetensors | HF revision |
 |---|---|---|
-| 68K | 547fa7dfd9c5c6987ee98c8aecbf23478655240635d6deb4e353d67dbc48871c | not uploaded yet |
-| 102K | 82be62df3f40efacd56a0e44db46b0f26e5f3d91ba64f53f346294469ae48881 | not uploaded yet |
+| 68K | 547fa7dfd9c5c6987ee98c8aecbf23478655240635d6deb4e353d67dbc48871c | not uploaded |
+| 102K | 82be62df3f40efacd56a0e44db46b0f26e5f3d91ba64f53f346294469ae48881 | `PhysicalTIIPM/colorsort_act_v2_102k` @9c283fdd387bf16d4995a56972237f1bc4405bbc |
 
 Evaluation: `C_analysis/run_adv.sh`, 20 episodes per test, 4 envs, seed 42. Success = all three blocks in the
 bin of their own color. `horizon` = actions executed per policy inference.
