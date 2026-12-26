@@ -1,0 +1,54 @@
+
+=== binpos-heldout ===
+eval file   eval_advanced/color_sorting_v2_heldout_eval.py
+checkpoint  outputs/train/colorsort_act_v2_binpos/checkpoints/102000/pretrained_model
+success     0/20 = 0%   (95% CI 0%-16%)
+blocks correct per episode   mean 1.20 / 3    distribution 0:0  1:16  2:4  3:0
+per block         correct   wrong_bin     dropped  not_lifted
+  green                20           0           0           0
+  blue                  0          18           2           0
+  red                   4          10           6           0
+per bin order  23: 0/20
+wrong-bin placements:
+  18 x blue -> red bin (y=0.76)
+  10 x red -> blue bin (y=0.89)
+
+=== binpos-seen ===
+eval file   eval_advanced/color_sorting_v2_eval.py
+checkpoint  outputs/train/colorsort_act_v2_binpos/checkpoints/102000/pretrained_model
+success     12/20 = 60%   (95% CI 39%-78%)
+blocks correct per episode   mean 2.45 / 3    distribution 0:0  1:3  2:5  3:12
+per block         correct   wrong_bin     dropped  not_lifted
+  green                19           1           0           0
+  blue                 14           1           5           0
+  red                  16           3           1           0
+per bin order  3: 0/2  4: 1/1  6: 1/3  7: 1/1  8: 0/1  9: 1/1  12: 1/1  14: 1/1  15: 2/3  16: 1/1  19: 3/3  21: 0/1  22: 0/1
+wrong-bin placements:
+  2 x red -> blue bin (y=0.89)
+  1 x red -> green bin (y=0.76)
+  1 x blue -> green bin (y=0.76)
+  1 x green -> blue bin (y=0.76)
+
+=== binpos-heldout_all ===
+eval file   eval_advanced/color_sorting_v2_heldout_all_eval.py
+checkpoint  outputs/train/colorsort_act_v2_binpos/checkpoints/102000/pretrained_model
+success     5/20 = 25%   (95% CI 11%-47%)
+blocks correct per episode   mean 1.75 / 3    distribution 0:1  1:8  2:6  3:5
+per block         correct   wrong_bin     dropped  not_lifted
+  green                17           0           2           1
+  blue                 11           5           4           0
+  red                   7           6           6           1
+per bin order  2: 1/5  10: 4/7  13: 0/3  23: 0/5
+wrong-bin placements:
+  5 x blue -> red bin (y=0.76)
+  3 x red -> blue bin (y=0.89)
+  2 x red -> green bin (y=0.76)
+  1 x red -> green bin (y=0.89)
+
+=== side by side ===
+run                     success       95% CI  mean correct
+binpos-heldout          0/20       0%-16%            1.20
+binpos-seen            12/20      39%-78%            2.45
+binpos-heldout_all      5/20      11%-47%            1.75
+
+per-episode table -> C_analysis/results/ADV4/per_episode.csv

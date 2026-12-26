@@ -1,0 +1,61 @@
+run,episode,perm,status,n_correct,green,blue,red,green_into,blue_into,red_into
+binpos-heldout,0,23,failed,2,correct,wrong_bin,correct,,red bin (y=0.76),
+binpos-heldout,1,23,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.76),blue bin (y=0.89)
+binpos-heldout,2,23,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.76),blue bin (y=0.89)
+binpos-heldout,3,23,failed,1,correct,wrong_bin,dropped,,red bin (y=0.76),
+binpos-heldout,4,23,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.76),blue bin (y=0.89)
+binpos-heldout,5,23,failed,1,correct,wrong_bin,dropped,,red bin (y=0.76),
+binpos-heldout,6,23,failed,1,correct,wrong_bin,dropped,,red bin (y=0.76),
+binpos-heldout,7,23,failed,2,correct,wrong_bin,correct,,red bin (y=0.76),
+binpos-heldout,8,23,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.76),blue bin (y=0.89)
+binpos-heldout,9,23,failed,1,correct,dropped,dropped,,,
+binpos-heldout,10,23,failed,2,correct,wrong_bin,correct,,red bin (y=0.76),
+binpos-heldout,11,23,failed,1,correct,dropped,wrong_bin,,,blue bin (y=0.89)
+binpos-heldout,12,23,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.76),blue bin (y=0.89)
+binpos-heldout,13,23,failed,1,correct,wrong_bin,dropped,,red bin (y=0.76),
+binpos-heldout,14,23,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.76),blue bin (y=0.89)
+binpos-heldout,15,23,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.76),blue bin (y=0.89)
+binpos-heldout,16,23,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.76),blue bin (y=0.89)
+binpos-heldout,17,23,failed,1,correct,wrong_bin,dropped,,red bin (y=0.76),
+binpos-heldout,18,23,failed,1,correct,wrong_bin,wrong_bin,,red bin (y=0.76),blue bin (y=0.89)
+binpos-heldout,19,23,failed,2,correct,wrong_bin,correct,,red bin (y=0.76),
+binpos-seen,0,16,succeeded,3,correct,correct,correct,,,
+binpos-seen,1,15,succeeded,3,correct,correct,correct,,,
+binpos-seen,2,19,succeeded,3,correct,correct,correct,,,
+binpos-seen,3,15,succeeded,3,correct,correct,correct,,,
+binpos-seen,4,7,succeeded,3,correct,correct,correct,,,
+binpos-seen,5,22,failed,2,correct,dropped,correct,,,
+binpos-seen,6,3,failed,1,correct,dropped,wrong_bin,,,blue bin (y=0.89)
+binpos-seen,7,6,failed,2,correct,correct,wrong_bin,,,green bin (y=0.76)
+binpos-seen,8,9,succeeded,3,correct,correct,correct,,,
+binpos-seen,9,3,failed,2,correct,dropped,correct,,,
+binpos-seen,10,4,succeeded,3,correct,correct,correct,,,
+binpos-seen,11,8,failed,1,correct,wrong_bin,wrong_bin,,green bin (y=0.76),blue bin (y=0.89)
+binpos-seen,12,19,succeeded,3,correct,correct,correct,,,
+binpos-seen,13,6,failed,2,correct,dropped,correct,,,
+binpos-seen,14,6,succeeded,3,correct,correct,correct,,,
+binpos-seen,15,14,succeeded,3,correct,correct,correct,,,
+binpos-seen,16,19,succeeded,3,correct,correct,correct,,,
+binpos-seen,17,12,succeeded,3,correct,correct,correct,,,
+binpos-seen,18,15,failed,1,wrong_bin,dropped,correct,blue bin (y=0.76),,
+binpos-seen,19,21,failed,2,correct,correct,dropped,,,
+binpos-heldout_all,0,2,failed,2,correct,correct,wrong_bin,,,blue bin (y=0.89)
+binpos-heldout_all,1,2,succeeded,3,correct,correct,correct,,,
+binpos-heldout_all,2,23,failed,1,correct,wrong_bin,dropped,,red bin (y=0.76),
+binpos-heldout_all,3,2,failed,2,correct,correct,dropped,,,
+binpos-heldout_all,4,10,succeeded,3,correct,correct,correct,,,
+binpos-heldout_all,5,23,failed,1,correct,wrong_bin,dropped,,red bin (y=0.76),
+binpos-heldout_all,6,23,failed,1,correct,wrong_bin,dropped,,red bin (y=0.76),
+binpos-heldout_all,7,10,failed,0,not_lifted,dropped,not_lifted,,,
+binpos-heldout_all,8,13,failed,1,correct,dropped,dropped,,,
+binpos-heldout_all,9,23,failed,1,correct,wrong_bin,dropped,,red bin (y=0.76),
+binpos-heldout_all,10,23,failed,2,correct,wrong_bin,correct,,red bin (y=0.76),
+binpos-heldout_all,11,10,succeeded,3,correct,correct,correct,,,
+binpos-heldout_all,12,10,failed,2,correct,correct,wrong_bin,,,green bin (y=0.76)
+binpos-heldout_all,13,10,succeeded,3,correct,correct,correct,,,
+binpos-heldout_all,14,10,succeeded,3,correct,correct,correct,,,
+binpos-heldout_all,15,13,failed,1,dropped,correct,wrong_bin,,,green bin (y=0.89)
+binpos-heldout_all,16,10,failed,2,correct,correct,wrong_bin,,,green bin (y=0.76)
+binpos-heldout_all,17,13,failed,1,dropped,dropped,correct,,,
+binpos-heldout_all,18,2,failed,1,correct,dropped,wrong_bin,,,blue bin (y=0.89)
+binpos-heldout_all,19,2,failed,2,correct,correct,wrong_bin,,,blue bin (y=0.89)

@@ -332,6 +332,7 @@ class LeRobotSyncPolicy:
         self.state_joint_names = FRANKA_JOINT_NAMES
         self.action_dim = 8
 
+        self.bin_state_fn = None  # Method A: set by main() when the checkpoint also takes the bin positions
         self.lerobot_features = self._build_lerobot_features(camera_infos)
         self.camera_keys = list(camera_infos.keys())
 
@@ -498,6 +499,11 @@ class LeRobotSyncPolicy:
             obs_batch.append(self._prepare_observation(raw_observation))
 
         observation = self._collate_observations(obs_batch)
+        if getattr(self.policy.config, "env_state_feature", None):
+            if self.bin_state_fn is None:
+                raise RuntimeError("This checkpoint needs the bin positions, but the task has no bins.")
+            # ACT does not normalize this input, so the values are added after the preprocessor, as in training.
+            observation["observation.environment_state"] = self.bin_state_fn(num_envs).to(self.device)
         action_tensor = self._predict_lerobot_actions(observation)
         actions = self._convert_actions_to_leisaac(action_tensor)
         # actions: (num_envs, action_dim) — one action per env for this step.
@@ -644,6 +650,19 @@ def main():
         device=args_cli.device,
         debug_policy_shapes=args_cli.debug_policy_shapes,
     )
+
+    if getattr(policy.policy.config, "env_state_feature", None):
+        from bin_state import BINS, bin_vector
+
+        def current_bin_state(num_envs):
+            origins = env.scene.env_origins
+            rows = []
+            for e in range(num_envs):
+                rows.append(bin_vector([(env.scene[b].data.root_pos_w[e] - origins[e]).cpu().numpy() for b in BINS]))
+            return torch.from_numpy(np.stack(rows))
+
+        policy.bin_state_fn = current_bin_state
+        print(f"[BINPOS] The policy also gets the bin positions {BINS}; env 0: {current_bin_state(1)[0].tolist()}", flush=True)
 
     rate_limiter = RateLimiter(args_cli.step_hz)
     controller = Controller()
