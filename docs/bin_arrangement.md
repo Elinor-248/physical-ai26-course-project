@@ -59,6 +59,30 @@ outside" line is the success rate on seen vs. held-out orders.
 
 Tests: `tests/test_bin_arrangement.py`.
 
+## Results (2026-12-27)
+
+`verify` on the recorded datasets, with the specs above and the group's object pose and lighting specs
+(`object_pose_public_v1.ttl`, `lighting_eval_v1.ttl`). All nine checks are met.
+
+| Dataset | Episodes | Training arrangements covered | Held-out episodes | Block position cells | Lighting cells |
+|---|---|---|---|---|---|
+| `colorsort_sm_v1` @5dc029d3 | 89 | 5/5 | 0 | 12/12 | 9/9 |
+| `colorsort_sm_v2` @4eaefe4c | 107 | 20/20 | 0 | 12/12 | 9/9 |
+| `colorsort_sm_v3` (v2 + 22 episodes of order 2) | 129 | 21/21 | 0 | 12/12 | 9/9 |
+
+v3 was checked on its tables (episode, position, lighting), joined again from the two source datasets.
+
+`compare` on the rollout logs, 102K checkpoints, horizon 100:
+
+| Model | Rollouts (`C_analysis/results/`) | Covered arrangements | Uncovered arrangements |
+|---|---|---|---|
+| v1 | ADV1: 20261218-070825, -072740 | 18/20 | 0/20 |
+| v2 | ADV2: 20261224-235808, 20261225-001506, -003156 | 10/20 | 5/40 |
+| v3 | ADV3: 20261225-151309, -145019, -162018 | 12/25 | 3/35 |
+
+The datasets meet their specs, yet success drops on arrangements they do not contain. The checks rule out leaked
+or missing orders as an explanation; they do not show what the policy uses instead.
+
 ## Limits
 
 - It checks where bins stand, not whether the policy uses color. A dataset can pass and still leave a shortcut:

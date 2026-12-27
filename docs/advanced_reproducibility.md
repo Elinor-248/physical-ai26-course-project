@@ -90,6 +90,3 @@ Details: `C_analysis/results/ADV1`, `ADV2`, `ADV3`, `ADV4`. The initial states s
 still differ, because GPU training and simulation were not checked to be bit-for-bit reproducible.
 
 ## 6. Still open
-
-- [ ] Extend the ontology-based verification (`scripts/store.py`) to check bin orders. For now the check is
-      `A_tools/scan_bin_perms.py`, outside the ontology.
