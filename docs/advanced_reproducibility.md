@@ -88,5 +88,3 @@ bash C_analysis/run_adv.sh v2_heldout
 
 Details: `C_analysis/results/ADV1`, `ADV2`, `ADV3`, `ADV4`. The initial states should match these logs. Success counts can
 still differ, because GPU training and simulation were not checked to be bit-for-bit reproducible.
-
-## 6. Still open
