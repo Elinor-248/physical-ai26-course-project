@@ -1,0 +1,174 @@
+# SHACL rules of the Bin Arrangement axis (dataset side; extends shapes/dataset.ttl).
+#
+# Severity: every rule is a sh:Violation. A held-out order in the training data
+# or a bin outside its slots makes the held-out evaluation meaningless.
+#
+# A bin is in a slot when |x - slotX| <= slotToleranceX and |y - slotY| <= slotToleranceY.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+cp: a owl:Ontology ;
+    sh:declare [ sh:prefix "cp" ; sh:namespace "http://taica.course/cp/ontology#"^^xsd:anyURI ] .
+
+# ---- Dataset: every bin recorded, every bin in a slot ------------------------
+
+cp:BinRecordedShape a sh:NodeShape ;
+    sh:targetClass cp:Dataset ;
+    sh:sparql [
+        sh:message "Episode {?index} has no initial position for bin '{?name}'" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?index ?name WHERE {
+                $this cp:hasEpisode ?episode ; cp:hasGeneralizationAxis ?axis .
+                ?episode cp:index ?index .
+                ?axis cp:hasRequirement ?req .
+                ?req a cp:BinArrangementRequirement ; cp:hasBin ?bin .
+                ?bin cp:binName ?name .
+                FILTER NOT EXISTS {
+                    ?episode cp:hasTaskObject ?obj .
+                    ?obj cp:name ?name ; cp:hasPosition ?p .
+                }
+            }
+        """ ;
+    ] .
+
+cp:BinInSlotShape a sh:NodeShape ;
+    sh:targetClass cp:Dataset ;
+    sh:sparql [
+        sh:message "Episode {?index}: bin '{?name}' at ({?x}, {?y}) is in no slot of the spec" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?index ?name ?x ?y WHERE {
+                $this cp:hasEpisode ?episode ; cp:hasGeneralizationAxis ?axis .
+                ?axis cp:hasRequirement ?req .
+                ?req a cp:BinArrangementRequirement ; cp:hasBin ?bin ; cp:slotToleranceX ?tx ; cp:slotToleranceY ?ty .
+                ?bin cp:binName ?name .
+                ?episode cp:index ?index ; cp:hasTaskObject ?obj .
+                ?obj cp:name ?name ; cp:hasPosition ?p .
+                ?p cp:positionX ?x ; cp:positionY ?y .
+                FILTER NOT EXISTS {
+                    ?req cp:hasSlot ?slot .
+                    ?slot cp:slotX ?sx ; cp:slotY ?sy .
+                    FILTER (ABS(?x - ?sx) <= ?tx && ABS(?y - ?sy) <= ?ty)
+                }
+            }
+        """ ;
+    ] .
+
+cp:OneBinPerSlotShape a sh:NodeShape ;
+    sh:targetClass cp:Dataset ;
+    sh:sparql [
+        sh:message "Episode {?index}: bins '{?name1}' and '{?name2}' are both in slot {?slotIndex}" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?index ?name1 ?name2 ?slotIndex WHERE {
+                $this cp:hasEpisode ?episode ; cp:hasGeneralizationAxis ?axis .
+                ?axis cp:hasRequirement ?req .
+                ?req a cp:BinArrangementRequirement ; cp:slotToleranceX ?tx ; cp:slotToleranceY ?ty ;
+                     cp:hasBin ?bin1 , ?bin2 ; cp:hasSlot ?slot .
+                ?bin1 cp:binName ?name1 . ?bin2 cp:binName ?name2 .
+                FILTER (STR(?name1) < STR(?name2))
+                ?slot cp:slotIndex ?slotIndex ; cp:slotX ?sx ; cp:slotY ?sy .
+                ?episode cp:index ?index ; cp:hasTaskObject ?obj1 , ?obj2 .
+                ?obj1 cp:name ?name1 ; cp:hasPosition ?p1 . ?p1 cp:positionX ?x1 ; cp:positionY ?y1 .
+                ?obj2 cp:name ?name2 ; cp:hasPosition ?p2 . ?p2 cp:positionX ?x2 ; cp:positionY ?y2 .
+                FILTER (ABS(?x1 - ?sx) <= ?tx && ABS(?y1 - ?sy) <= ?ty && ABS(?x2 - ?sx) <= ?tx && ABS(?y2 - ?sy) <= ?ty)
+            }
+        """ ;
+    ] .
+
+# ---- Arrangements: held-out orders absent, every other order covered ---------
+# An episode uses an arrangement when no assignment of the arrangement is broken in it.
+
+cp:HeldOutArrangementShape a sh:NodeShape ;
+    sh:targetClass cp:BinArrangement ;
+    sh:sparql [
+        sh:message "Held-out arrangement {?id} ({?label}) is in the training data: episode {?index}" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?id ?label ?index WHERE {
+                $this cp:heldOut true ; cp:index ?id ; cp:arrangementLabel ?label .
+                ?req cp:hasArrangement $this ; cp:slotToleranceX ?tx ; cp:slotToleranceY ?ty .
+                ?axis cp:hasRequirement ?req .
+                ?dataset cp:hasGeneralizationAxis ?axis ; cp:hasEpisode ?episode .
+                ?episode cp:index ?index .
+                FILTER NOT EXISTS {
+                    $this cp:hasAssignment ?assignment .
+                    ?assignment cp:ofBin ?bin ; cp:inSlot ?slot .
+                    ?bin cp:binName ?name .
+                    ?slot cp:slotX ?sx ; cp:slotY ?sy .
+                    FILTER NOT EXISTS {
+                        ?episode cp:hasTaskObject ?obj .
+                        ?obj cp:name ?name ; cp:hasPosition ?p .
+                        ?p cp:positionX ?x ; cp:positionY ?y .
+                        FILTER (ABS(?x - ?sx) <= ?tx && ABS(?y - ?sy) <= ?ty)
+                    }
+                }
+            }
+        """ ;
+    ] .
+
+cp:ArrangementCoverageShape a sh:NodeShape ;
+    sh:targetClass cp:BinArrangement ;
+    sh:sparql [
+        sh:message "Arrangement {?id} ({?label}) has {?n} episode(s); needs at least {?min}" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?id ?label ?min (COUNT(DISTINCT ?episode) AS ?n) WHERE {
+                $this cp:heldOut false ; cp:index ?id ; cp:arrangementLabel ?label .
+                ?req cp:hasArrangement $this ; cp:minEpisodesPerArrangement ?min ; cp:slotToleranceX ?tx ; cp:slotToleranceY ?ty .
+                ?axis cp:hasRequirement ?req .
+                ?dataset cp:hasGeneralizationAxis ?axis .
+                OPTIONAL {
+                    ?dataset cp:hasEpisode ?episode .
+                    FILTER NOT EXISTS {
+                        $this cp:hasAssignment ?assignment .
+                        ?assignment cp:ofBin ?bin ; cp:inSlot ?slot .
+                        ?bin cp:binName ?name .
+                        ?slot cp:slotX ?sx ; cp:slotY ?sy .
+                        FILTER NOT EXISTS {
+                            ?episode cp:hasTaskObject ?obj .
+                            ?obj cp:name ?name ; cp:hasPosition ?p .
+                            ?p cp:positionX ?x ; cp:positionY ?y .
+                            FILTER (ABS(?x - ?sx) <= ?tx && ABS(?y - ?sy) <= ?ty)
+                        }
+                    }
+                }
+            }
+            GROUP BY $this ?id ?label ?min
+            HAVING (COUNT(DISTINCT ?episode) < ?min)
+        """ ;
+    ] .
+
+# ---- Axis and requirement: well-formed spec ----------------------------------
+
+cp:BinArrangementAxisShape a sh:NodeShape ;
+    sh:targetClass cp:BinArrangementAxis ;
+    sh:property [ sh:path cp:hasRequirement ; sh:class cp:BinArrangementRequirement ; sh:minCount 1 ] .
+
+cp:BinArrangementRequirementShape a sh:NodeShape ;
+    sh:targetClass cp:BinArrangementRequirement ;
+    sh:property [ sh:path cp:hasBin ; sh:class cp:Bin ; sh:minCount 1 ] ;
+    sh:property [ sh:path cp:hasSlot ; sh:class cp:Slot ; sh:minCount 1 ] ;
+    sh:property [ sh:path cp:slotToleranceX ; sh:minCount 1 ; sh:maxCount 1 ; sh:minExclusive 0 ] ;
+    sh:property [ sh:path cp:slotToleranceY ; sh:minCount 1 ; sh:maxCount 1 ; sh:minExclusive 0 ] ;
+    sh:property [ sh:path cp:minEpisodesPerArrangement ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] ;
+    sh:property [
+        sh:path [ sh:inversePath cp:hasRequirement ] ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Requirement must be linked from exactly one BinArrangementAxis (cp:hasRequirement)" ;
+    ] ;
+    sh:sparql [
+        sh:message "Slots {?i1} and {?i2} overlap: their centers are closer than twice the tolerance in x and y" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?i1 ?i2 WHERE {
+                $this cp:hasSlot ?s1 , ?s2 ; cp:slotToleranceX ?tx ; cp:slotToleranceY ?ty .
+                ?s1 cp:slotIndex ?i1 ; cp:slotX ?x1 ; cp:slotY ?y1 .
+                ?s2 cp:slotIndex ?i2 ; cp:slotX ?x2 ; cp:slotY ?y2 .
+                FILTER (?i1 < ?i2 && ABS(?x1 - ?x2) <= 2 * ?tx && ABS(?y1 - ?y2) <= 2 * ?ty)
+            }
+        """ ;
+    ] .

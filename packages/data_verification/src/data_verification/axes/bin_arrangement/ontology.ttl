@@ -1,0 +1,120 @@
+# OWL vocabulary of the Bin Arrangement axis (extends ontology/core.ttl).
+#
+# Added for the Advanced Level color sorting task. The three colored bins stand
+# in different slots in every episode, so the condition a policy has to
+# generalize over is which bin stands where. The bins are objects whose poses
+# change, so the axis is mapped to STAR-Gen VB-POSE (object poses); the factor
+# is the joint assignment of bins to slots, not one object's position.
+#
+# A BinArrangementAxis has BinArrangementRequirements. A requirement names the
+# bins, the slots with their centers, how far a bin may be from a slot's center,
+# the arrangements held out from training, and how many episodes every other
+# arrangement needs.
+#
+# Recorded facts: none of its own. A bin is a TaskObject with a Position
+# (dataset column object_position.<bin>).
+# Derived, never written by hand:
+#   verify  every BinArrangement with its SlotAssignments (spec), its
+#           episodeCount (Verification)
+#   compare one ArrangementPlacement per finished run (Comparison)
+
+@prefix cp:      <http://taica.course/cp/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<http://taica.course/cp/ontology/bin_arrangement> a owl:Ontology ;
+    dcterms:title "Bin Arrangement axis (color sorting task)"@en ;
+    owl:imports <http://taica.course/cp/ontology> ;
+    owl:versionIRI <http://taica.course/cp/ontology/bin_arrangement/1.0.0> .
+
+# ---- Requirements -------------------------------------------------------------
+
+cp:BinArrangementAxis a owl:Class ;
+    rdfs:subClassOf
+        cp:GeneralizationAxis ,
+        [ a owl:Restriction ; owl:onProperty cp:hasRequirement ; owl:allValuesFrom cp:BinArrangementRequirement ] ;
+    rdfs:label "Bin Arrangement"@en ;
+    cp:starGenAxis "VB-POSE" ;
+    rdfs:comment "Which bin stands in which slot at the start of an episode."@en .
+
+cp:BinArrangementRequirement a owl:Class ;
+    rdfs:subClassOf
+        cp:AxisRequirement ,
+        [ a owl:Restriction ; owl:onProperty cp:hasBin ; owl:someValuesFrom cp:Bin ] ,
+        [ a owl:Restriction ; owl:onProperty cp:hasSlot ; owl:someValuesFrom cp:Slot ] ,
+        [ a owl:Restriction ; owl:onProperty cp:slotToleranceX ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cp:slotToleranceY ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cp:minEpisodesPerArrangement ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:positiveInteger ] ;
+    rdfs:label "Bin Arrangement Requirement"@en ;
+    cp:starGenFactor "manipulated object pose (joint arrangement of the target bins)" ;
+    rdfs:comment "The bins, the slots, the arrangements held out from training, and the minimum number of episodes of every other arrangement."@en .
+
+cp:Bin a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:binName ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ,
+        [ a owl:Restriction ; owl:onProperty cp:binOrder ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:nonNegativeInteger ] ;
+    rdfs:label "Bin"@en ;
+    rdfs:comment "A bin of the requirement: its scene name and its place in the arrangement id (0 varies slowest)."@en .
+
+cp:Slot a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:slotIndex ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:nonNegativeInteger ] ,
+        [ a owl:Restriction ; owl:onProperty cp:slotX ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cp:slotY ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ;
+    rdfs:label "Slot"@en ;
+    rdfs:comment "A place where a bin can stand: its index and center in metres, env-local frame."@en .
+
+# ---- Derived nodes and verification results -----------------------------------
+
+cp:BinArrangement a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:hasAssignment ; owl:someValuesFrom cp:SlotAssignment ] ,
+        [ a owl:Restriction ; owl:onProperty cp:index ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:nonNegativeInteger ] ,
+        [ a owl:Restriction ; owl:onProperty cp:heldOut ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:boolean ] ;
+    rdfs:label "Bin Arrangement (one order)"@en ;
+    rdfs:comment "One assignment of every bin to its own slot, numbered like itertools.permutations over the slots with the bins in cp:binOrder. Derived from the spec; verify adds its episodeCount."@en .
+
+cp:SlotAssignment a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:ofBin ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:Bin ] ,
+        [ a owl:Restriction ; owl:onProperty cp:inSlot ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:Slot ] ;
+    rdfs:label "Slot Assignment"@en ;
+    rdfs:comment "One bin in one slot, as part of an arrangement."@en .
+
+cp:ArrangementPlacement a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:ofRun ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:Run ] ,
+        [ a owl:Restriction ; owl:onProperty cp:ofRequirement ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:BinArrangementRequirement ] ,
+        [ a owl:Restriction ; owl:onProperty cp:covered ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:boolean ] ;
+    rdfs:label "Arrangement Placement"@en ;
+    rdfs:comment "The arrangement a finished run used (cp:inArrangement) and whether the dataset has enough episodes of it."@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( cp:BinArrangementRequirement cp:Bin cp:Slot cp:BinArrangement cp:SlotAssignment cp:ArrangementPlacement
+                  cp:Dataset cp:Episode cp:Rollout cp:Run cp:TaskObject cp:Position cp:Finding ) .
+
+# ---- Object properties --------------------------------------------------------
+
+cp:hasBin a owl:ObjectProperty ; rdfs:label "has bin"@en .
+cp:hasSlot a owl:ObjectProperty ; rdfs:label "has slot"@en .
+cp:hasArrangement a owl:ObjectProperty ; rdfs:label "has arrangement"@en .
+cp:hasAssignment a owl:ObjectProperty ; rdfs:label "has assignment"@en .
+cp:ofBin a owl:ObjectProperty ; rdfs:label "of bin"@en .
+cp:inSlot a owl:ObjectProperty ; rdfs:label "in slot"@en .
+cp:inArrangement a owl:ObjectProperty ; rdfs:label "in arrangement"@en .
+
+# ---- Datatype properties ------------------------------------------------------
+
+cp:binName a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "bin name"@en .
+cp:binOrder a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger ; rdfs:label "bin order"@en .
+cp:slotIndex a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger ; rdfs:label "slot index"@en .
+cp:slotX a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "slot center X"@en .
+cp:slotY a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "slot center Y"@en .
+cp:slotToleranceX a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "slot tolerance X"@en .
+cp:slotToleranceY a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "slot tolerance Y"@en .
+cp:heldOutArrangement a owl:DatatypeProperty ; rdfs:range xsd:nonNegativeInteger ; rdfs:label "held-out arrangement id"@en .
+cp:minEpisodesPerArrangement a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger ; rdfs:label "minimum episodes per arrangement"@en .
+cp:arrangementLabel a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "arrangement label"@en .
+cp:heldOut a owl:DatatypeProperty ; rdfs:range xsd:boolean ; rdfs:label "held out"@en .

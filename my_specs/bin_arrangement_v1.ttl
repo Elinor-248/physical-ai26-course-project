@@ -1,0 +1,40 @@
+# Bin Arrangement axis (Advanced Level color sorting task).
+#
+# Which bin stands in which slot at the start of an episode. verify reports a
+# VIOLATION when a held-out arrangement is in the dataset, when any other
+# arrangement has too few episodes, or when a bin stands in no slot.
+#
+#   uv run python scripts/store.py verify --store stores/<repo_name> --spec <this file>
+#
+# Arrangement ids follow itertools.permutations over the slots, bins in
+# cp:binOrder: the same ids as color_sorting_env_cfg.py.
+# Guide: docs/bin_arrangement.md. Units: metres, env-local frame.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/mine#> .
+
+spec:bin_arrangement_axis a cp:BinArrangementAxis ;
+    cp:hasRequirement spec:color_bins .
+
+# colorsort_sm_v1: 3 slots, no bin jitter, order 5 held out.
+spec:color_bins a cp:BinArrangementRequirement ;
+    cp:hasBin spec:green_bin , spec:blue_bin , spec:red_bin ;
+    cp:hasSlot spec:slot_0 , spec:slot_1 , spec:slot_2 ;
+
+    # A bin is in a slot when it is at most this far from the slot's center.
+    cp:slotToleranceX 0.01 ; cp:slotToleranceY 0.01 ;
+
+    # Arrangement ids kept out of the training data.
+    cp:heldOutArrangement 5 ;
+
+    # Minimum number of episodes of every other arrangement.
+    cp:minEpisodesPerArrangement 2 .
+
+spec:green_bin a cp:Bin ; cp:binName "green_bin" ; cp:binOrder 0 .
+spec:blue_bin a cp:Bin ; cp:binName "blue_bin" ; cp:binOrder 1 .
+spec:red_bin a cp:Bin ; cp:binName "red_bin" ; cp:binOrder 2 .
+
+# Slots, from the robot outwards.
+spec:slot_0 a cp:Slot ; cp:slotIndex 0 ; cp:slotX 3.00 ; cp:slotY 0.60 .
+spec:slot_1 a cp:Slot ; cp:slotIndex 1 ; cp:slotX 3.00 ; cp:slotY 0.80 .
+spec:slot_2 a cp:Slot ; cp:slotIndex 2 ; cp:slotX 3.00 ; cp:slotY 1.00 .
